@@ -176,7 +176,6 @@ export const products: Product[] = [
     color: "#0891B2",
     image: "/products/fosfolipid-sise.png",
     gallery: [
-      "/products/phospholipid-complex.jpg?v=2",
       "/products/fosfolipid.png",
       "/products/fosfolipid-sise.png",
       "/products/fosfolipid-kutu.png",
