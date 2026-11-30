@@ -1,9 +1,10 @@
+import { quoteCart } from "@/lib/serverPricing";
 ﻿import { NextRequest, NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase";
 
 export async function POST(req: NextRequest) {
   try {
-    const { code, orderTotal } = await req.json();
+    const { code, items } = await req.json();
     const normalized = typeof code === "string" ? code.toUpperCase().trim() : "";
     if (!normalized) {
       return NextResponse.json({ ok: false, error: "Kupon kodu giriniz." }, { status: 400 });
@@ -25,7 +26,8 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ ok: false, error: "Bu kuponun kullanım limiti dolmuş." });
     }
 
-    const numericOrderTotal = Number(orderTotal) || 0;
+    const quote = await quoteCart(items, normalized);
+    const numericOrderTotal = quote.subtotal + quote.shipping;
     if (numericOrderTotal < (row.min_order as number)) {
       return NextResponse.json({
         ok: false,
@@ -59,34 +61,7 @@ export async function POST(req: NextRequest) {
   }
 }
 
-export async function PATCH(req: NextRequest) {
-  try {
-    const { code } = await req.json();
-    const normalized = typeof code === "string" ? code.toUpperCase().trim() : "";
-    if (!normalized) return NextResponse.json({ ok: false, error: "Kod zorunlu." }, { status: 400 });
-
-    const { data: row, error } = await supabaseAdmin
-      .from("coupons")
-      .select("used_count")
-      .eq("code", normalized)
-      .maybeSingle();
-
-    if (error) return NextResponse.json({ ok: false, error: error.message }, { status: 500 });
-
-    if (row) {
-      const { error: updateError } = await supabaseAdmin
-        .from("coupons")
-        .update({ used_count: (row.used_count as number) + 1 })
-        .eq("code", normalized);
-
-      if (updateError) {
-        return NextResponse.json({ ok: false, error: updateError.message }, { status: 500 });
-      }
-    }
-
-    return NextResponse.json({ ok: true });
-  } catch (err) {
-    const message = err instanceof Error ? err.message : "Kupon kullanım sayısı güncellenemedi.";
-    return NextResponse.json({ ok: false, error: message }, { status: 500 });
-  }
+// Coupon usage is never mutable by an unauthenticated browser.
+export async function PATCH() {
+  return NextResponse.json({ error: "Bu işlem desteklenmiyor." }, { status: 405 });
 }

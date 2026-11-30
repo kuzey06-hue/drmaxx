@@ -3,6 +3,14 @@ import { supabaseAdmin } from "@/lib/supabase";
 import { createAdminNotification } from "@/lib/adminNotifications";
 import { sendNewOrderEmail } from "@/lib/orderEmails";
 
+import { quoteCart, reserveCoupon } from "@/lib/serverPricing";
+import { PricingError } from "@/lib/pricing";
+import { createCheckoutProof } from "@/lib/checkoutProof";
+import { isAdmin } from "@/lib/adminAccess";
+import { randomUUID } from "node:crypto";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/authOptions";
+
 type OrderStatus = "Beklemede" | "İşleniyor" | "Kargoda" | "Teslim Edildi" | "İptal";
 
 type OrderItem = {
@@ -149,42 +157,51 @@ const toDbUpdate = (payload: Record<string, unknown>) => {
   return out;
 };
 
-export async function GET() {
-  const { data, error } = await supabaseAdmin
-    .from("orders")
-    .select("*")
-    .order("created_at", { ascending: false });
-
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-  return NextResponse.json((data ?? []).map((row) => mapDbRowToClient(row as Record<string, unknown>)));
+export async function GET(req: NextRequest) {
+  let query = supabaseAdmin.from("orders").select("*").order("created_at", { ascending: false });
+  if (!isAdmin(req)) {
+    const session = await getServerSession(authOptions);
+    if (!session?.user?.email) return NextResponse.json({ error: "Oturum gerekli." }, { status: 401 });
+    query = query.eq("email", session.user.email.toLowerCase());
+  }
+  const { data, error } = await query;
+  if (error) return NextResponse.json({ error: "Siparişler alınamadı." }, { status: 500 });
+  return NextResponse.json((data ?? []).map(row => mapDbRowToClient(row)));
 }
 
 export async function POST(req: NextRequest) {
   const body = (await req.json()) as Record<string, unknown>;
-  const orderNo =
-    typeof body.orderNo === "string" && body.orderNo.trim()
-      ? body.orderNo.trim()
-      : `DM${Date.now()}`;
+  let quote;
+  try { quote = await quoteCart(body.items, body.kuponKod); }
+  catch (error) {
+    return NextResponse.json({ error: error instanceof Error ? error.message : "Fiyat doğrulanamadı." },
+      { status: error instanceof PricingError ? 409 : 503 });
+  }
+  const orderNo = `DM${randomUUID().replace(/-/g, "")}`;
+  const verifiedItems = quote.items.map(i => ({ productId: i.id, productName: i.name, quantity: i.quantity, price: i.price, couponReserved: !!quote.couponCode }));
+  let checkoutProof;
+  try { checkoutProof = createCheckoutProof(orderNo, quote.total, verifiedItems); }
+  catch { return NextResponse.json({ error: "Ödeme yapılandırması eksik." }, { status: 503 }); }
 
   const clientOrder: ClientOrder = {
-    id: String(body.id ?? `o${Date.now()}`),
+    id: randomUUID(),
     orderNo,
     customer: String(body.customer ?? ""),
-    email: String(body.email ?? ""),
+    email: String(body.email ?? "").trim().toLowerCase(),
     phone: String(body.phone ?? ""),
     address: String(body.address ?? ""),
-    items: parseItems(body.items),
-    total: Number(body.total ?? 0),
-    status: normalizeStatus(body.status),
+    items: verifiedItems,
+    total: quote.total,
+    status: "Beklemede",
     date: today(),
-    paymentMethod: body.paymentMethod ? String(body.paymentMethod) : null,
+    paymentMethod: body.paymentMethod === "Havale/EFT" ? "Havale/EFT" : "PayTR",
     invoiceType: body.invoiceType ? String(body.invoiceType) : undefined,
     tcKimlik: body.tcKimlik ? String(body.tcKimlik) : undefined,
     vergiNo: body.vergiNo ? String(body.vergiNo) : undefined,
     vergiDairesi: body.vergiDairesi ? String(body.vergiDairesi) : undefined,
     firmaAdi: body.firmaAdi ? String(body.firmaAdi) : undefined,
-    kuponKod: body.kuponKod ? String(body.kuponKod) : null,
-    indirim: Number(body.indirim ?? 0),
+    kuponKod: quote.couponCode,
+    indirim: quote.discount,
   };
 
   const { data, error } = await supabaseAdmin
@@ -194,6 +211,15 @@ export async function POST(req: NextRequest) {
     .single();
 
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+
+  if (quote.couponCode) {
+    try { await reserveCoupon(quote.couponCode); }
+    catch (error) {
+      // This newly-created attempt has no payment token; never allow it to be paid.
+      await supabaseAdmin.from("orders").update({ status: "İptal" }).eq("id", clientOrder.id);
+      return NextResponse.json({ error: error instanceof Error ? error.message : "Kupon doğrulanamadı." }, { status: 409 });
+    }
+  }
 
   await createAdminNotification({
     type: "new_order",
@@ -224,10 +250,11 @@ export async function POST(req: NextRequest) {
     }
   }
 
-  return NextResponse.json(mapDbRowToClient(data as Record<string, unknown>), { status: 201 });
+  return NextResponse.json({ ...mapDbRowToClient(data as Record<string, unknown>), checkoutProof, quote }, { status: 201 });
 }
 
 export async function PUT(req: NextRequest) {
+  if (!isAdmin(req)) return NextResponse.json({ error: "Yetkisiz işlem." }, { status: 401 });
   const body = (await req.json()) as Record<string, unknown>;
   const id = typeof body.id === "string" ? body.id : "";
   if (!id) return NextResponse.json({ error: "id zorunlu" }, { status: 400 });
@@ -243,6 +270,7 @@ export async function PUT(req: NextRequest) {
 }
 
 export async function PATCH(req: NextRequest) {
+  if (!isAdmin(req)) return NextResponse.json({ error: "Yetkisiz işlem." }, { status: 401 });
   const body = (await req.json()) as Record<string, unknown>;
   const orderNo = typeof body.orderNo === "string" ? body.orderNo : "";
   const status = normalizeStatus(body.status);
@@ -271,6 +299,7 @@ export async function PATCH(req: NextRequest) {
 }
 
 export async function DELETE(req: NextRequest) {
+  if (!isAdmin(req)) return NextResponse.json({ error: "Yetkisiz işlem." }, { status: 401 });
   const id = new URL(req.url).searchParams.get("id") ?? "";
   if (!id) return NextResponse.json({ error: "id zorunlu" }, { status: 400 });
 

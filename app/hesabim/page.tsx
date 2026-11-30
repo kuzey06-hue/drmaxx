@@ -1,5 +1,6 @@
 "use client";
 
+import { useCart } from "@/contexts/CartContext";
 import { useSession, signOut } from "next-auth/react";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
@@ -37,6 +38,9 @@ type Tab = "siparisler" | "profil";
 export default function HesabimPage() {
   const { data: session, status } = useSession();
   const router = useRouter();
+  const { reorder } = useCart();
+  const [reorderError, setReorderError] = useState("");
+  const [reordering, setReordering] = useState(false);
   const [tab, setTab] = useState<Tab>("siparisler");
   const [orders, setOrders] = useState<Order[]>([]);
   const [ordersLoading, setOrdersLoading] = useState(true);
@@ -159,6 +163,7 @@ export default function HesabimPage() {
             ))}
           </div>
 
+          {reorderError && <p role="alert" className="text-red-600 mb-4">{reorderError}</p>}
           {/* ── SİPARİŞLER TABU ──────────────────────────────── */}
           {tab === "siparisler" && (
             <motion.div
@@ -210,6 +215,12 @@ export default function HesabimPage() {
                       <div className="flex items-center gap-2 text-xs text-gray-400">
                         <span>{order.paymentMethod}</span>
                       </div>
+                      <button disabled={reordering} className="text-sm text-orange-600 font-semibold disabled:opacity-50" onClick={async () => {
+                        setReordering(true); setReorderError("");
+                        try { await reorder(order.items); router.push("/sepet"); }
+                        catch (error) { setReorderError(error instanceof Error ? error.message : "Sipariş eklenemedi."); }
+                        finally { setReordering(false); }
+                      }}>Tekrar Sipariş Ver</button>
                       <p className="font-black text-gray-900">{fmt(order.total)}</p>
                     </div>
                   </div>

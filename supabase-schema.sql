@@ -146,3 +146,8 @@ insert into products (
 ('5', 'Karagen Kids', 'karagen-kids', 799, null, 4.8, 203, 'Çocuklara Özel', '150ml', 'Çocuk Sağlığı', 'Karagen içerikli çocuklara özel sıvı takviye.', '#3B82F6', '/products/karagen-kids.png', 213, true),
 ('6', 'Omega 3 Balık Yağı', 'omega-3-balik-yagi', 899, null, 4.7, 334, null, '30 Kapsül', 'Omega & Yağ Asitleri', 'Omega-3, sitikolin ve B vitaminleri içeren kapsül form.', '#D97706', '/products/omega-3.png', 175, true)
 on conflict (id) do nothing;
+
+-- Server-only commerce writes; checkout totals must never be writable with public keys.
+revoke all on table public.orders, public.coupons from anon, authenticated;
+revoke insert, update, delete, truncate, references, trigger on table public.products from anon, authenticated;
+grant all on table public.orders, public.coupons, public.products to service_role;

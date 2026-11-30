@@ -18,7 +18,7 @@ export interface PayTRConfig {
 
 export interface PayTROrderItem {
   name: string;
-  price: string; // kuruş cinsinden string "29900"
+  price: string; // TL decimal string, e.g. "299.00"
   quantity: number;
 }
 
@@ -52,7 +52,7 @@ export async function getPayTRToken(
     lang: config.lang ?? "tr",
   });
 
-  // user_basket: [[ad, fiyat(kuruş str), adet], ...]
+  // PayTR basket prices use TL; payment_amount uses kuruş.
   const user_basket = transaction.basket.map((item) => [
     item.name,
     item.price,
@@ -70,7 +70,7 @@ export async function getPayTRToken(
     currency: transaction.currency,
     merchant_ok_url: transaction.merchant_ok_url,
     merchant_fail_url: transaction.merchant_fail_url,
-    user_basket: [user_basket],
+    user_basket: user_basket,
   });
 
   return result as { status: "success" | "failed"; token?: string; reason?: string };

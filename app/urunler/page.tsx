@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { ProductsGrid } from "@/components/sections/ProductsGrid";
@@ -16,7 +17,7 @@ export default async function UrunlerPage() {
       <div className="bg-[#0A0F1E] border-b border-white/5">
         <div className="max-w-7xl mx-auto px-6 py-10">
           <div className="flex items-center gap-2 text-xs text-white/40 mb-3">
-            <a href="/" className="hover:text-white/60 transition-colors">Anasayfa</a>
+            <Link href="/" className="hover:text-white/60 transition-colors">Anasayfa</Link>
             <span>/</span>
             <span className="text-white/70">Ürünler</span>
           </div>

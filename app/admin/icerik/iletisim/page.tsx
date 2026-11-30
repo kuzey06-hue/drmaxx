@@ -240,7 +240,7 @@ function MapSection() {
             rows={3}
             className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2 text-sm font-mono focus:border-orange-400 focus:bg-white focus:outline-none resize-none"
           />
-          <p className="text-xs text-gray-400 mt-1.5">Harita önizlemesi için URL'yi girin</p>
+          <p className="text-xs text-gray-400 mt-1.5">Harita önizlemesi için URL&apos;yi girin</p>
         </div>
 
         <div>

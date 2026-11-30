@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 
-const ADMIN_SECRET = process.env.ADMIN_SECRET || "drmaxx_admin_2026";
+const ADMIN_SECRET = process.env.ADMIN_SECRET || "";
 
 export async function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
@@ -13,7 +13,7 @@ export async function proxy(req: NextRequest) {
 
   if (pathname === "/admin/login") {
     const token = req.cookies.get("admin_token")?.value;
-    if (token === ADMIN_SECRET) {
+    if (ADMIN_SECRET && token === ADMIN_SECRET) {
       return NextResponse.redirect(new URL("/admin", req.url));
     }
     return NextResponse.next();
@@ -21,7 +21,7 @@ export async function proxy(req: NextRequest) {
 
   if (pathname.startsWith("/admin")) {
     const token = req.cookies.get("admin_token")?.value;
-    if (!token || token !== ADMIN_SECRET) {
+    if (!ADMIN_SECRET || !token || token !== ADMIN_SECRET) {
       const loginUrl = new URL("/admin/login", req.url);
       loginUrl.searchParams.set("from", pathname);
       return NextResponse.redirect(loginUrl);
