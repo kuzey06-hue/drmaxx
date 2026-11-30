@@ -24,7 +24,7 @@ interface Category {
 const INITIAL_CATS: Category[] = [
   { id: 1, name: "Sağlık", slug: "saglik", count: 12 },
   { id: 2, name: "Beslenme", slug: "beslenme", count: 8 },
-  { id: 3, name: "Çocuk Sağlığı", slug: "cocuk-sagligi", count: 5 },
+  { id: 3, name: "Çocuk", slug: "cocuk-sagligi", count: 5 },
   { id: 4, name: "Nörobilim", slug: "norobilim", count: 3 },
   { id: 5, name: "Takviyeler", slug: "takviyeler", count: 9 },
   { id: 6, name: "Genel", slug: "genel", count: 4 },

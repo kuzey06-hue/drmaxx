@@ -4,7 +4,6 @@ import { notFound } from "next/navigation";
 import fs from "fs/promises";
 import path from "path";
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
 
 interface StaticPage {
   id: number;
@@ -55,30 +54,29 @@ export default async function StaticSlugPage({ params }: { params: Promise<{ slu
   return (
     <main>
       <Navbar />
-      <div className="bg-gray-50 min-h-screen py-12">
-        <div className="max-w-3xl mx-auto px-6">
-          {/* Breadcrumb */}
+      <div className="bg-[#0A0F1E] py-20 border-b border-white/5">
+        <div className="max-w-7xl mx-auto px-6 text-center">
+          <p className="text-orange-500 text-xs font-bold uppercase tracking-widest mb-3">Bilgi</p>
+          <h1 className="text-4xl md:text-5xl font-black text-white leading-tight">
+            {page.title}
+          </h1>
+        </div>
+      </div>
+
+      <div className="bg-white py-20">
+        <div className="max-w-4xl mx-auto px-6">
           <div className="flex items-center gap-2 text-xs text-gray-400 mb-8">
             <Link href="/" className="hover:text-gray-600">Anasayfa</Link>
             <span>/</span>
             <span className="text-gray-600">{page.title}</span>
           </div>
 
-          <article className="bg-white rounded-3xl border border-gray-100 shadow-sm p-8 md:p-12">
-            <h1 className="text-2xl md:text-3xl font-black text-gray-900 mb-8 pb-6 border-b border-gray-100">
-              {page.title}
-            </h1>
+          <article className="rounded-2xl border border-gray-100 shadow-sm p-8 md:p-12">
             <div
               className="prose-sm max-w-none"
               dangerouslySetInnerHTML={{ __html: renderMarkdown(page.content || "") }}
             />
           </article>
-
-          <div className="mt-8">
-            <Link href="/" className="flex items-center gap-2 text-sm text-gray-400 hover:text-orange-500 transition-colors">
-              <ArrowLeft size={14} /> Anasayfaya Dön
-            </Link>
-          </div>
         </div>
       </div>
       <Footer />

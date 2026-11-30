@@ -1,7 +1,7 @@
 {
   "hero": {
     "title": "İLERİ FORMÜLLER.\nDAHA İYİ SONUÇLAR.",
-    "subtitle": "Bilimsel olarak geliştirilmiş premium takviyeler ile potansiyelinizi üst düzeye çıkarın.",
+    "subtitle": "Takviye edici gıda ürünlerini içerik ve kullanım bilgileriyle keşfedin.",
     "ctaText": "Ürünleri Keşfet",
     "image": "/products/hero.jpg",
     "mobileSlides": [
@@ -15,12 +15,12 @@
   },
   "whyDrmaxx": {
     "title": "Neden DR.MAXX?",
-    "subtitle": "Sağlığınız için en iyisini sunmak bizim önceliğimiz.",
+    "subtitle": "İçerik şeffaflığı ve kalite standartları önceliğimizdir.",
     "image": "/images/neden.png"
   },
   "expertSection": {
     "active": true,
-    "title": "Uzmanlarımızdan Öneriler",
-    "subtitle": "Alanında uzman doktorlarımızın sizin için seçtiği ürünler."
+    "title": "Öne Çıkan Ürünler",
+    "subtitle": "Öne çıkan takviye edici gıda ürünleri."
   }
 }

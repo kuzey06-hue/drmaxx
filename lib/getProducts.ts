@@ -29,7 +29,9 @@ async function fetchFromSupabase(): Promise<Product[]> {
         description: row.description ?? base?.description ?? "",
         rating: row.rating ?? base?.rating ?? 5,
         reviewCount: row.review_count ?? base?.reviewCount ?? 0,
-        image: row.image ?? base?.image,
+        image: ["sitikolin-plus", "resveratrol-advance-complex"].includes(row.slug)
+          ? base?.image
+          : row.image ?? base?.image,
         active: row.active,
       } as Product;
     });

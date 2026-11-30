@@ -89,6 +89,20 @@ export default function OdemePage() {
     tcKimlik: "", vergiNo: "", vergiDairesi: "", firmaAdi: "",
     adres: "", ilce: "", il: "", postaKodu: "",
   });
+  const contactValid = Boolean(
+    form.ad.trim() &&
+    form.soyad.trim() &&
+    form.email.trim() &&
+    form.telefon.trim() &&
+    (invoiceType === "bireysel" ||
+      (form.firmaAdi.trim() && form.vergiNo.trim() && form.vergiDairesi.trim()))
+  );
+  const deliveryValid = Boolean(
+    form.adres.trim() &&
+    form.ilce.trim() &&
+    form.il.trim() &&
+    form.postaKodu.trim()
+  );
 
   // Ödeme yöntemi
   const [paymentMethod, setPaymentMethod] = useState<"kart" | "havale">("kart");
@@ -138,6 +152,10 @@ export default function OdemePage() {
 
   /* ────────── ADIM 1 → 2: sipariş oluştur + PayTR token al ────────── */
   const handleProceedToPayment = async (method = paymentMethod) => {
+    if (!contactValid || !deliveryValid) {
+      setPaytrError("Lütfen zorunlu alanları doldurun.");
+      return;
+    }
     setLoadingPayment(true);
     setPaytrError(null);
 
@@ -251,10 +269,10 @@ export default function OdemePage() {
                 <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 space-y-5">
                   <h2 className="font-bold text-gray-900 text-lg">İletişim Bilgileri</h2>
                   <div className="grid grid-cols-2 gap-4">
-                    <Field label="Ad" value={form.ad} onChange={set("ad")} placeholder="Adınız" />
-                    <Field label="Soyad" value={form.soyad} onChange={set("soyad")} placeholder="Soyadınız" />
-                    <Field label="E-posta" value={form.email} onChange={set("email")} placeholder="ornek@email.com" type="email" className="col-span-2" />
-                    <Field label="Telefon" value={form.telefon} onChange={set("telefon")} placeholder="05XX XXX XX XX" className="col-span-2" />
+                    <Field label="Ad" value={form.ad} onChange={set("ad")} placeholder="Adınız" required />
+                    <Field label="Soyad" value={form.soyad} onChange={set("soyad")} placeholder="Soyadınız" required />
+                    <Field label="E-posta" value={form.email} onChange={set("email")} placeholder="ornek@email.com" type="email" className="col-span-2" required />
+                    <Field label="Telefon" value={form.telefon} onChange={set("telefon")} placeholder="05XX XXX XX XX" className="col-span-2" required />
                   </div>
 
                   {/* Fatura tipi */}
@@ -281,13 +299,13 @@ export default function OdemePage() {
                     <Field label="TC Kimlik No" value={form.tcKimlik} onChange={set("tcKimlik")} placeholder="XXXXXXXXXXX" maxLength={11} />
                   ) : (
                     <div className="grid grid-cols-2 gap-4">
-                      <Field label="Firma Adı" value={form.firmaAdi} onChange={set("firmaAdi")} placeholder="Firma Unvanı" className="col-span-2" />
-                      <Field label="Vergi No" value={form.vergiNo} onChange={set("vergiNo")} placeholder="0000000000" />
-                      <Field label="Vergi Dairesi" value={form.vergiDairesi} onChange={set("vergiDairesi")} placeholder="Vergi Dairesi" />
+                      <Field label="Firma Adı" value={form.firmaAdi} onChange={set("firmaAdi")} placeholder="Firma Unvanı" className="col-span-2" required />
+                      <Field label="Vergi No" value={form.vergiNo} onChange={set("vergiNo")} placeholder="0000000000" required />
+                      <Field label="Vergi Dairesi" value={form.vergiDairesi} onChange={set("vergiDairesi")} placeholder="Vergi Dairesi" required />
                     </div>
                   )}
 
-                  <button onClick={() => setStep(1)} disabled={!form.ad || !form.soyad || !form.email}
+                  <button onClick={() => setStep(1)} disabled={!contactValid}
                     className="w-full flex items-center justify-center gap-2 py-3.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-bold transition-colors disabled:opacity-40">
                     Devam Et <ArrowRight size={16} />
                   </button>
@@ -301,24 +319,57 @@ export default function OdemePage() {
                   <div className="grid grid-cols-2 gap-4">
                     <div className="col-span-2">
                       <label className="text-xs font-bold text-gray-500 uppercase tracking-wide block mb-1.5">Adres</label>
-                      <textarea value={form.adres} onChange={set("adres")} rows={3}
+                      <textarea value={form.adres} onChange={set("adres")} rows={3} required
                         placeholder="Mahalle, cadde, sokak, bina/daire no"
                         className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm focus:border-orange-400 focus:bg-white focus:outline-none resize-none" />
                     </div>
-                    <Field label="İlçe" value={form.ilce} onChange={set("ilce")} placeholder="İlçe" />
+                    <Field label="İlçe" value={form.ilce} onChange={set("ilce")} placeholder="İlçe" required />
                     <div>
                       <label className="text-xs font-bold text-gray-500 uppercase tracking-wide block mb-1.5">İl</label>
-                      <select value={form.il} onChange={set("il")} className="h-10 w-full rounded-xl border border-gray-200 bg-gray-50 px-3 text-sm focus:border-orange-400 focus:bg-white focus:outline-none">
+                      <select value={form.il} onChange={set("il")} required className="h-10 w-full rounded-xl border border-gray-200 bg-gray-50 px-3 text-sm focus:border-orange-400 focus:bg-white focus:outline-none">
                         <option value="">Seçin...</option>
                         {["İstanbul","Ankara","İzmir","Bursa","Antalya","Adana","Konya","Gaziantep","Mersin","Kayseri","Diğer"].map(il => <option key={il}>{il}</option>)}
                       </select>
                     </div>
-                    <Field label="Posta Kodu" value={form.postaKodu} onChange={set("postaKodu")} placeholder="34XXX" />
+                    <Field label="Posta Kodu" value={form.postaKodu} onChange={set("postaKodu")} placeholder="34XXX" required />
+                  </div>
+
+                  <div>
+                    <p className="text-sm font-bold text-gray-700 mb-3">Odeme Yontemi</p>
+                    <div className={`grid gap-3 ${bankaActive && bankAccounts.length > 0 ? "grid-cols-2" : "grid-cols-1"}`}>
+                      <button
+                        onClick={() => setPaymentMethod("kart")}
+                        className={`flex items-center gap-3 p-4 rounded-xl border-2 text-left transition-all ${paymentMethod === "kart" ? "border-orange-400 bg-orange-50" : "border-gray-200 hover:border-gray-300"}`}
+                      >
+                        <div className={`w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0 ${paymentMethod === "kart" ? "bg-orange-500" : "bg-gray-100"}`}>
+                          <CreditCard size={16} className={paymentMethod === "kart" ? "text-white" : "text-gray-400"} />
+                        </div>
+                        <div>
+                          <p className={`text-sm font-bold ${paymentMethod === "kart" ? "text-orange-700" : "text-gray-700"}`}>Kredi / Banka Karti</p>
+                          <p className="text-[10px] text-gray-400 mt-0.5">Visa, Mastercard, Troy</p>
+                        </div>
+                      </button>
+
+                      {bankaActive && bankAccounts.length > 0 && (
+                        <button
+                          onClick={() => setPaymentMethod("havale")}
+                          className={`flex items-center gap-3 p-4 rounded-xl border-2 text-left transition-all ${paymentMethod === "havale" ? "border-gray-700 bg-gray-50" : "border-gray-200 hover:border-gray-300"}`}
+                        >
+                          <div className={`w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0 ${paymentMethod === "havale" ? "bg-gray-700" : "bg-gray-100"}`}>
+                            <Building2 size={16} className={paymentMethod === "havale" ? "text-white" : "text-gray-400"} />
+                          </div>
+                          <div>
+                            <p className={`text-sm font-bold ${paymentMethod === "havale" ? "text-gray-900" : "text-gray-700"}`}>Havale / EFT</p>
+                            <p className="text-[10px] text-gray-400 mt-0.5">{bankAccounts.length} hesap mevcut</p>
+                          </div>
+                        </button>
+                      )}
+                    </div>
                   </div>
                   {paytrError && <p role="alert" className="text-sm text-red-600 mb-3">{paytrError}</p>}
                   <div className="flex gap-3">
                     <button onClick={() => setStep(0)} className="px-5 py-3 rounded-xl border border-gray-200 text-sm text-gray-600 hover:bg-gray-50 transition-colors">Geri</button>
-                    <button onClick={() => setStep(2)} disabled={!form.adres || !form.il || loadingPayment || validating || !!pricingError}
+                    <button onClick={() => setStep(2)} disabled={!deliveryValid || loadingPayment || validating || !!pricingError}
                       className="flex-1 flex items-center justify-center gap-2 py-3 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-bold transition-colors disabled:opacity-40">
                       {loadingPayment ? (
                         <><span className="animate-spin inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full" /> Yükleniyor...</>
@@ -627,15 +678,15 @@ function BankRow({ label, value, mono = false }: { label: string; value: string;
   );
 }
 
-function Field({ label, value, onChange, placeholder, type = "text", className = "", maxLength }: {
+function Field({ label, value, onChange, placeholder, type = "text", className = "", maxLength, required = false }: {
   label: string; value: string;
   onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
-  placeholder?: string; type?: string; className?: string; maxLength?: number;
+  placeholder?: string; type?: string; className?: string; maxLength?: number; required?: boolean;
 }) {
   return (
     <div className={className}>
       <label className="text-xs font-bold text-gray-500 uppercase tracking-wide block mb-1.5">{label}</label>
-      <input type={type} value={value} onChange={onChange} placeholder={placeholder} maxLength={maxLength}
+      <input type={type} value={value} onChange={onChange} placeholder={placeholder} maxLength={maxLength} required={required}
         className="h-10 w-full rounded-xl border border-gray-200 bg-gray-50 px-3 text-sm focus:border-orange-400 focus:bg-white focus:outline-none" />
     </div>
   );

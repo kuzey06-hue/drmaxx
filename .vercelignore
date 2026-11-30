@@ -1,0 +1,9 @@
+drmaxx/
+kuzey06-hue/
+preview.log
+preview.err.log
+preview-start.log
+dev.log
+start.log
+.next/cache/
+node_modules/

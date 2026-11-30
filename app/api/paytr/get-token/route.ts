@@ -64,7 +64,7 @@ export async function POST(req: NextRequest) {
       process.env.NEXT_PUBLIC_SITE_URL ||
       process.env.NEXTAUTH_URL ||
       requestOrigin ||
-      "https://drmaxx.vercel.app"
+      "https://drmaxx.com.tr"
     ).replace(/\/+$/, "");
 
     const result = await getPayTRToken(config, {

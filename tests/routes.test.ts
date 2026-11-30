@@ -113,3 +113,25 @@ test("bank transfer uses verified price and stays pending without a PayTR transa
   assert.equal(order.total, 1190); assert.equal(order.status, "Beklemede"); assert.equal(order.paymentMethod, "Havale/EFT");
   assert.equal(f.payments.length, 0);
 });
+
+test("live SEO redirects and legacy payment callback remain reachable", async () => {
+  const { proxy } = fixture().load("proxy.ts");
+  const callbackResponse = await proxy(new NextRequest("https://www.drmaxx.com.tr/paytr_bildirim.php", { method: "POST" }));
+  assert.equal(callbackResponse.status, 200);
+  assert.equal(callbackResponse.headers.get("location"), null);
+  const legacy = await proxy(new NextRequest("https://www.drmaxx.com.tr/urun_detay/neuro-drop-b6/10.html"));
+  assert.equal(legacy.status, 301);
+  assert.equal(legacy.headers.get("location"), "https://drmaxx.com.tr/urunler/neurodrops");
+});
+
+test("configured admin and store-manager accounts retain their roles without hardcoded passwords", async () => {
+  process.env.ADMIN_USERNAME = "test-admin"; process.env.ADMIN_PASSWORD = "fixture-admin-password";
+  process.env.STORE_MANAGER_1_USERNAME = "test-manager"; process.env.STORE_MANAGER_1_PASSWORD = "fixture-manager-password";
+  const { POST } = fixture().load("app/api/admin/login/route.ts");
+  const admin = await POST(json({ username: "test-admin", password: "fixture-admin-password" }));
+  assert.equal(admin.status, 200); assert.equal(admin.cookies.get("admin_role")?.value, "admin");
+  const manager = await POST(json({ username: "test-manager", password: "fixture-manager-password" }));
+  assert.equal(manager.status, 200); assert.equal(manager.cookies.get("admin_role")?.value, "store_manager");
+  assert.equal((await POST(json({ username: "test-admin", password: "wrong" }))).status, 401);
+  assert.equal((await POST(json({ username: "", password: "" }))).status, 401);
+});

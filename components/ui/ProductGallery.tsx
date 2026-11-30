@@ -42,7 +42,7 @@ export function ProductGallery({ product, discount }: Props) {
             src={mainImage}
             alt={product.name}
             fill
-            className={selectedIndex === 0 ? "object-cover" : "object-contain p-4"}
+            className="object-contain p-4"
             onError={() => setImgError({ ...imgError, [selectedIndex]: true })}
             priority
           />
@@ -74,7 +74,7 @@ export function ProductGallery({ product, discount }: Props) {
                 src={img}
                 alt={`${product.name} ${idx + 1}`}
                 fill
-                className="object-cover"
+                className="object-contain p-1"
               />
             </button>
           ))}

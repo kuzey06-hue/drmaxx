@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Search, Users, TrendingUp, ShoppingBag } from "lucide-react";
+import { Search, Users, TrendingUp, ShoppingBag, Trash2 } from "lucide-react";
 
 interface CustomerSummary {
   name: string; email: string; phone: string;
@@ -31,6 +31,7 @@ export default function MusterilerPage() {
   const [customers, setCustomers] = useState<CustomerSummary[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
+  const [deleting, setDeleting] = useState("");
 
   useEffect(() => {
     fetch("/api/cms/orders")
@@ -54,11 +55,32 @@ export default function MusterilerPage() {
 
   const fmt = (n: number) => new Intl.NumberFormat("tr-TR", { style: "currency", currency: "TRY", maximumFractionDigits: 0 }).format(n);
 
+  const deleteCustomer = async (email: string) => {
+    if (!confirm("Müşteri ve siparişleri kalıcı olarak silinsin mi?")) return;
+    setDeleting(email);
+    const res = await fetch(`/api/admin/customers?email=${encodeURIComponent(email)}`, { method: "DELETE" });
+    if (res.ok) setCustomers(prev => prev.filter(c => c.email !== email));
+    setDeleting("");
+  };
+
+  const deleteAllCustomers = async () => {
+    if (!customers.length || !confirm("Tüm müşteriler ve siparişler kalıcı olarak silinsin mi?")) return;
+    setDeleting("all");
+    const res = await fetch("/api/admin/customers?all=1", { method: "DELETE" });
+    if (res.ok) setCustomers([]);
+    setDeleting("");
+  };
+
   return (
     <div className="space-y-5">
-      <div>
-        <h1 className="text-xl font-bold text-gray-900">Müşteriler</h1>
-        <p className="text-sm text-gray-400 mt-0.5">{customers.length} benzersiz müşteri</p>
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-xl font-bold text-gray-900">Müşteriler</h1>
+          <p className="text-sm text-gray-400 mt-0.5">{customers.length} benzersiz müşteri</p>
+        </div>
+        <button onClick={deleteAllCustomers} disabled={!customers.length || deleting === "all"} className="flex items-center gap-1.5 text-xs text-red-500 hover:text-red-700 disabled:opacity-40 px-3 py-2 rounded-xl hover:bg-red-50 transition-all">
+          <Trash2 size={13} /> {deleting === "all" ? "Siliniyor..." : "Tümünü Sil"}
+        </button>
       </div>
 
       {/* İstatistikler */}
@@ -106,7 +128,7 @@ export default function MusterilerPage() {
           <table className="w-full">
             <thead>
               <tr className="bg-gray-50 border-b border-gray-100">
-                {["Müşteri", "Sipariş Sayısı", "Toplam Harcama", "Son Sipariş"].map(h => (
+                {["Müşteri", "Sipariş Sayısı", "Toplam Harcama", "Son Sipariş", "İşlem"].map(h => (
                   <th key={h} className="px-5 py-3 text-left text-[11px] font-bold text-gray-400 uppercase tracking-wide">{h}</th>
                 ))}
               </tr>
@@ -136,6 +158,11 @@ export default function MusterilerPage() {
                   </td>
                   <td className="px-5 py-4 text-sm text-gray-500">
                     {new Date(c.lastOrderDate).toLocaleDateString("tr-TR")}
+                  </td>
+                  <td className="px-5 py-4">
+                    <button onClick={() => deleteCustomer(c.email)} disabled={deleting === c.email} className="inline-flex items-center gap-1 text-xs font-semibold text-red-500 hover:text-red-700 disabled:opacity-40">
+                      <Trash2 size={13} /> {deleting === c.email ? "Siliniyor" : "Sil"}
+                    </button>
                   </td>
                 </tr>
               ))}

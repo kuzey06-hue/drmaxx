@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, ChevronDown, Check, RefreshCw, ShoppingBag } from "lucide-react";
+import { X, ChevronDown, Check, RefreshCw, ShoppingBag, Trash2 } from "lucide-react";
 import Image from "next/image";
 
 type OrderStatus = "Beklemede" | "İşleniyor" | "Kargoda" | "Teslim Edildi" | "İptal";
@@ -42,6 +42,7 @@ export default function SiparislerPage() {
   const [modalStatus, setModalStatus] = useState<OrderStatus>("Beklemede");
   const [saveAnim, setSaveAnim] = useState(false);
   const [productMap, setProductMap] = useState<Record<string, ProductMeta>>({});
+  const [deletingAll, setDeletingAll] = useState(false);
 
   const fetchOrders = useCallback(() => {
     setLoading(true);
@@ -88,6 +89,14 @@ export default function SiparislerPage() {
     setTimeout(() => { setSaveAnim(false); handleCloseModal(); }, 900);
   };
 
+  const handleDeleteAll = async () => {
+    if (!orders.length || !confirm("Tüm siparişler kalıcı olarak silinsin mi?")) return;
+    setDeletingAll(true);
+    const res = await fetch("/api/cms/orders?all=1", { method: "DELETE" });
+    if (res.ok) setOrders([]);
+    setDeletingAll(false);
+  };
+
   const totalRevenue = orders.filter(o => o.status !== "İptal").reduce((s, o) => s + o.total, 0);
 
   return (
@@ -101,9 +110,14 @@ export default function SiparislerPage() {
             </span>
           </p>
         </div>
-        <button onClick={fetchOrders} className="flex items-center gap-1.5 text-xs text-gray-400 hover:text-gray-700 px-3 py-2 rounded-xl hover:bg-gray-100 transition-all">
-          <RefreshCw size={13} /> Yenile
-        </button>
+        <div className="flex items-center gap-2">
+          <button onClick={handleDeleteAll} disabled={!orders.length || deletingAll} className="flex items-center gap-1.5 text-xs text-red-500 hover:text-red-700 disabled:opacity-40 px-3 py-2 rounded-xl hover:bg-red-50 transition-all">
+            <Trash2 size={13} /> {deletingAll ? "Siliniyor..." : "Tümünü Sil"}
+          </button>
+          <button onClick={fetchOrders} className="flex items-center gap-1.5 text-xs text-gray-400 hover:text-gray-700 px-3 py-2 rounded-xl hover:bg-gray-100 transition-all">
+            <RefreshCw size={13} /> Yenile
+          </button>
+        </div>
       </div>
 
       {/* Filtreler */}

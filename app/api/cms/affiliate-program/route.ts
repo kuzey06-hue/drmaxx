@@ -100,7 +100,7 @@ type Coupon = {
 const PROGRAM_KEY = "affiliate_program";
 
 const DEFAULT_SETTINGS: AffiliateSettings = {
-  baseUrl: "https://drmaxx.vercel.app",
+  baseUrl: "https://drmaxx.com.tr",
   defaultCommissionRate: 18,
   defaultCouponDiscountRate: 10,
   cookieDays: 30,

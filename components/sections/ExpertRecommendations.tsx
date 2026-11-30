@@ -48,10 +48,10 @@ export function ExpertRecommendations({ products }: Props) {
           className="mb-8"
         >
           <h2 className="text-2xl md:text-3xl font-black text-gray-900">
-            Uzmanlarımızdan Öneriler
+            Öne Çıkan Ürünler
           </h2>
           <p className="text-gray-400 mt-1.5 text-sm">
-            Alanında uzman doktorlarımızın sizin için seçtiği ürünler.
+            Öne çıkan takviye edici gıda ürünleri.
           </p>
         </motion.div>
 
@@ -91,7 +91,7 @@ export function ExpertRecommendations({ products }: Props) {
                       {/* Badge */}
                       <div className="px-3 pt-3">
                         <span className="inline-flex items-center rounded-full border border-orange-400 px-2.5 py-0.5 text-[10px] font-semibold text-orange-500">
-                          Uzman Önerisi
+                          Öne Çıkan
                         </span>
                       </div>
 

@@ -18,7 +18,7 @@ const features = [
   {
     icon: Network,
     title: "Bilimsel Yaklaşım",
-    desc: "Klinik çalışmalarla desteklenen içerikler",
+    desc: "İçerik ve kullanım bilgileri açıkça sunulur",
   },
   {
     icon: Award,
@@ -69,7 +69,7 @@ export function WhyDrMaxx() {
                 Neden DR.MAXX?
               </h2>
               <p className="text-sm text-[#0D1B4B]/50">
-                Sağlığınız için en iyisini sunmak bizim önceliğimiz.
+                İçerik şeffaflığı ve kalite standartları önceliğimizdir.
               </p>
             </div>
 

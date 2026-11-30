@@ -228,8 +228,14 @@ export async function POST(req: NextRequest) {
     href: "/admin/siparisler",
   }).catch(() => {});
 
-  await sendNewOrderEmail(clientOrder).catch((error) => {
+  await sendNewOrderEmail(clientOrder).catch(async (error) => {
     console.error("new_order_email_failed", error);
+    await createAdminNotification({
+      type: "failed_payment",
+      title: "Sipariş maili gönderilemedi",
+      message: error instanceof Error ? error.message : "SMTP mail gönderim hatası.",
+      href: "/admin/ayarlar",
+    }).catch(() => {});
   });
 
   const productIds = clientOrder.items.map((item) => item.productId).filter(Boolean);
@@ -300,7 +306,23 @@ export async function PATCH(req: NextRequest) {
 
 export async function DELETE(req: NextRequest) {
   if (!isAdmin(req)) return NextResponse.json({ error: "Yetkisiz işlem." }, { status: 401 });
-  const id = new URL(req.url).searchParams.get("id") ?? "";
+  const params = new URL(req.url).searchParams;
+  const all = params.get("all") === "1";
+  const id = params.get("id") ?? "";
+
+  if (all) {
+    const { error } = await supabaseAdmin.from("orders").delete().not("id", "is", null);
+    if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+    return NextResponse.json({ ok: true });
+  }
+
+  const email = params.get("email") ?? "";
+  if (email) {
+    const { error } = await supabaseAdmin.from("orders").delete().eq("email", email);
+    if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+    return NextResponse.json({ ok: true });
+  }
+
   if (!id) return NextResponse.json({ error: "id zorunlu" }, { status: 400 });
 
   const { error } = await supabaseAdmin.from("orders").delete().eq("id", id);

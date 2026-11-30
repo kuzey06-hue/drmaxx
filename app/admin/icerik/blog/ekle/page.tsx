@@ -119,7 +119,7 @@ export default function BlogEklePage() {
                 <label className="text-xs font-bold text-gray-400 uppercase tracking-wide">KATEGORİ</label>
                 <select value={category} onChange={(e) => setCategory(e.target.value)}
                   className="mt-1 w-full h-9 rounded-xl border border-gray-200 bg-gray-50 px-3 text-sm focus:border-orange-400 focus:outline-none">
-                  {["Sağlık","Beslenme","Çocuk Sağlığı","Nörobilim","Takviyeler","Genel"].map(c=><option key={c}>{c}</option>)}
+                  {["Sağlık","Beslenme","Çocuk","Nörobilim","Takviyeler","Genel"].map(c=><option key={c}>{c}</option>)}
                 </select>
               </div>
             </div>

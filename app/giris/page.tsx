@@ -7,6 +7,8 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import { Mail, Lock, Eye, EyeOff, AlertCircle, ArrowRight, Sparkles } from "lucide-react";
 
+const SITE_URL = "https://drmaxx.com.tr";
+
 function GoogleIcon() {
   return (
     <svg width="18" height="18" viewBox="0 0 24 24">
@@ -99,7 +101,7 @@ function GirisForm() {
 
       {/* Sol panel — marka */}
       <div className="hidden lg:flex w-[480px] flex-shrink-0 bg-[#0A0F1E] flex-col justify-between p-12">
-        <Link href="/">
+        <Link href={SITE_URL}>
           <span className="text-2xl font-black">
             <span className="text-orange-500">DR.</span>
             <span className="text-white">MAXX</span>
@@ -111,7 +113,7 @@ function GirisForm() {
             <Sparkles size={24} className="text-orange-400" />
           </div>
           <h2 className="text-3xl font-black text-white leading-tight mb-4">
-            Sağlığınıza<br />
+            Hesabınıza<br />
             <span className="text-orange-400">premium</span> yatırım
           </h2>
           <p className="text-white/50 text-sm leading-relaxed">
@@ -143,7 +145,7 @@ function GirisForm() {
           className="w-full max-w-md"
         >
           {/* Mobil logo */}
-          <Link href="/" className="flex lg:hidden justify-center mb-8">
+          <Link href={SITE_URL} className="flex lg:hidden justify-center mb-8">
             <span className="text-xl font-black">
               <span className="text-orange-500">DR.</span>
               <span className="text-gray-900">MAXX</span>

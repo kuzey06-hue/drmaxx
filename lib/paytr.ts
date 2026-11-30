@@ -85,13 +85,27 @@ export function verifyPayTRCallback(
     total_amount: number;
     payment_type: string;
     currency?: string;
-  }) => void
-) {
+  }) => void | Promise<void>
+): Promise<void> {
   const paytr = new PayTR({
     merchant_id: config.merchant_id,
     merchant_key: config.merchant_key,
     merchant_salt: config.merchant_salt,
   });
 
-  paytr.getPost(body, onSuccess);
+  return new Promise((resolve, reject) => {
+    try {
+      paytr.getPost(body, (data: {
+        merchant_oid: string;
+        status: string;
+        total_amount: number;
+        payment_type: string;
+        currency?: string;
+      }) => {
+        Promise.resolve(onSuccess(data)).then(resolve).catch(reject);
+      });
+    } catch (error) {
+      reject(error);
+    }
+  });
 }

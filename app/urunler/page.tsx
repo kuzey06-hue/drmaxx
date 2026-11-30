@@ -6,6 +6,21 @@ import { getMergedProducts } from "@/lib/getProducts";
 
 export const dynamic = "force-dynamic";
 
+export const metadata = {
+  title: "Takviye Edici Gıda Ürünleri",
+  description:
+    "DR.MAXX takviye edici gıda ürünlerini; içerik, kullanım talimatı, form ve ürün bilgileriyle Türkiye genelinde inceleyin.",
+  keywords: [
+    "takviye edici gıda ürünleri",
+    "vitamin ürünleri",
+    "mineral ürünleri",
+    "omega 3 takviye edici gıda",
+    "sitikolin",
+    "resveratrol",
+    "DR.MAXX",
+  ],
+};
+
 export default async function UrunlerPage() {
   const products = await getMergedProducts();
 

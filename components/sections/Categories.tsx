@@ -6,7 +6,7 @@ import { Brain, Sparkles, Heart, Baby, Droplets, Shield, Zap, Leaf } from "lucid
 
 const categories = [
   {
-    label: "Beyin & Odak",
+    label: "Nörobilim",
     slug: "Nörobilim",
     icon: Brain,
     color: "#6366F1",
@@ -22,16 +22,16 @@ const categories = [
     count: 1,
   },
   {
-    label: "Beyin Sağlığı",
-    slug: "Beyin Sağlığı",
+    label: "Fosfolipid",
+    slug: "Fosfolipid",
     icon: Heart,
     color: "#8B5CF6",
     bg: "#F5F3FF",
     count: 1,
   },
   {
-    label: "Çocuk Sağlığı",
-    slug: "Çocuk Sağlığı",
+    label: "Çocuk",
+    slug: "Çocuk",
     icon: Baby,
     color: "#10B981",
     bg: "#ECFDF5",
@@ -46,15 +46,15 @@ const categories = [
     count: 1,
   },
   {
-    label: "Bağışıklık",
-    slug: "Bağışıklık",
+    label: "Vitamin İçerikleri",
+    slug: "Vitamin İçerikleri",
     icon: Shield,
     color: "#059669",
     bg: "#ECFDF5",
     count: 0,
   },
   {
-    label: "Enerji & Performans",
+    label: "Performans",
     slug: "Performans",
     icon: Zap,
     color: "#EAB308",
@@ -87,7 +87,7 @@ export function Categories() {
               Kategoriler
             </h2>
             <p className="text-gray-400 mt-1.5 text-sm">
-              Sağlık hedefinize göre doğru takviyeyi bulun.
+              İçeriğe göre ürün kategorilerini inceleyin.
             </p>
           </div>
           <Link

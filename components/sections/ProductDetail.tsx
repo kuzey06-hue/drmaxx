@@ -20,15 +20,15 @@ type Tab = (typeof TABS)[number];
 
 const TRUST = [
   { icon: ShieldCheck, label: "GMP Sertifikalı", desc: "Uluslararası standartlarda üretim" },
-  { icon: FlaskConical, label: "Klinik Destekli", desc: "Bilimsel çalışmalarla kanıtlanmış" },
+  { icon: FlaskConical, label: "İçerik Şeffaflığı", desc: "İçerik ve kullanım bilgileri" },
   { icon: Truck, label: "Hızlı Teslimat", desc: "Aynı gün kargo imkânı" },
   { icon: RotateCcw, label: "İade Garantisi", desc: "30 gün içinde koşulsuz iade" },
 ];
 
 const REVIEWS = [
-  { name: "Merve A.", date: "Mart 2025", rating: 5, text: "Gerçekten çok etkili. 3 hafta içinde fark ettim. Kesinlikle tavsiye ediyorum." },
+  { name: "Merve A.", date: "Mart 2025", rating: 5, text: "Paketleme özenliydi, ürün bilgileri açık şekilde sunulmuş." },
   { name: "Ahmet Y.", date: "Şubat 2025", rating: 5, text: "Kalitesi çok yüksek, içerik listesi şeffaf. Bir daha sipariş vereceğim." },
-  { name: "Selin K.", date: "Ocak 2025", rating: 4, text: "İyi bir ürün, paketleme de çok özenli. Etkilerini hissettim." },
+  { name: "Selin K.", date: "Ocak 2025", rating: 4, text: "Ürün hızlı ulaştı, kullanım talimatı anlaşılır." },
 ];
 
 interface Props {

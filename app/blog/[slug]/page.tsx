@@ -32,6 +32,17 @@ async function getPost(slug: string): Promise<BlogPost | null> {
   }
 }
 
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const post = await getPost(slug);
+  if (!post) return {};
+  return {
+    title: post.metaTitle || post.title,
+    description: post.metaDesc || "Takviye edici gıda ve ürün bilgileri hakkında genel bilgilendirme.",
+    keywords: post.tags ?? ["takviye edici gıda", "ürün bilgisi", "DR.MAXX"],
+  };
+}
+
 // Basit markdown → HTML dönüştürücü
 function renderMarkdown(md: string) {
   return md

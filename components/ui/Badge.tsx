@@ -9,7 +9,7 @@ const badgeColors: Record<string, string> = {
   "Çok Satan": "bg-orange-500 text-white",
   "Yeni": "bg-emerald-500 text-white",
   "Çocuklara Özel": "bg-sky-500 text-white",
-  "Uzman Önerisi": "bg-violet-500 text-white",
+  "Öne Çıkan": "bg-violet-500 text-white",
 };
 
 export function Badge({ label, className }: BadgeProps) {

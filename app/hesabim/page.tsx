@@ -14,6 +14,8 @@ import {
   ShoppingBag, MapPin, Bell, Shield,
 } from "lucide-react";
 
+const SITE_URL = "https://drmaxx.com.tr";
+
 interface OrderItem { productId: string; productName: string; quantity: number; price: number; }
 interface Order {
   id: string; orderNo: string; customer: string; email: string;
@@ -115,7 +117,7 @@ export default function HesabimPage() {
             </div>
 
             <button
-              onClick={() => signOut({ callbackUrl: "/" })}
+              onClick={() => signOut({ callbackUrl: SITE_URL })}
               className="flex items-center gap-2 px-4 py-2.5 rounded-xl border border-gray-200 text-sm text-gray-500 hover:text-red-500 hover:border-red-200 hover:bg-red-50 transition-all"
             >
               <LogOut size={14} />
@@ -272,7 +274,7 @@ export default function HesabimPage() {
               </div>
 
               <button
-                onClick={() => signOut({ callbackUrl: "/" })}
+                onClick={() => signOut({ callbackUrl: SITE_URL })}
                 className="w-full flex items-center justify-center gap-2 py-3 rounded-2xl border-2 border-red-100 text-red-500 font-semibold text-sm hover:bg-red-50 transition-colors"
               >
                 <LogOut size={15} />

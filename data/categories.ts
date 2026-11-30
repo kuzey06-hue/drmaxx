@@ -7,14 +7,14 @@ export interface Category {
 }
 
 export const categories: Category[] = [
-  { id: "1", name: "Nörobilim", slug: "norobilim", description: "Bilişsel destek ürünleri", productCount: 8 },
-  { id: "2", name: "Antioksidan", slug: "antioksidan", description: "Hücresel koruma formülleri", productCount: 5 },
+  { id: "1", name: "Nörobilim", slug: "norobilim", description: "Sitikolin ve benzeri içerikler", productCount: 8 },
+  { id: "2", name: "Antioksidan", slug: "antioksidan", description: "Resveratrol ve benzeri içerikler", productCount: 5 },
   { id: "3", name: "Omega & Yağ Asitleri", slug: "omega", description: "EPA, DHA ve daha fazlası", productCount: 4 },
   { id: "4", name: "Vitaminler", slug: "vitaminler", description: "Temel vitamin kompleksleri", productCount: 12 },
-  { id: "5", name: "Mineraller", slug: "mineraller", description: "Biyoyararlanımı yüksek mineraller", productCount: 7 },
-  { id: "6", name: "Çocuk Sağlığı", slug: "cocuk-sagligi", description: "Çocuklara özel formüller", productCount: 3 },
-  { id: "7", name: "Bağışıklık", slug: "bagisiklik", description: "İmmün sistem desteği", productCount: 6 },
-  { id: "8", name: "Liposomal", slug: "liposomal", description: "İleri emilim teknolojisi", productCount: 4 },
+  { id: "5", name: "Mineraller", slug: "mineraller", description: "Mineral içeren ürünler", productCount: 7 },
+  { id: "6", name: "Çocuk", slug: "cocuk-sagligi", description: "Çocuklara özel formüller", productCount: 3 },
+  { id: "7", name: "Vitamin İçerikleri", slug: "vitamin-icerikleri", description: "Vitamin içeren ürünler", productCount: 6 },
+  { id: "8", name: "Liposomal", slug: "liposomal", description: "Liposomal form ürünler", productCount: 4 },
 ];
 
 export const navCategories = categories.slice(0, 6);

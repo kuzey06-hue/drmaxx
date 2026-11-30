@@ -139,11 +139,11 @@ alter table admin_users disable row level security;
 insert into products (
   id, name, slug, price, original_price, rating, review_count, badge, quantity, category, description, color, image, stock, active
 ) values
-('1', 'Sitikolin Plus+', 'sitikolin-plus', 1299, null, 4.8, 248, 'Çok Satan', '200ml', 'Beyin & Odak', 'Sitikolin, Omega-3 ve fosfatidilserin içeren sıvı takviye.', '#1D4ED8', '/products/sitikolin-plus.png', 142, true),
-('2', 'Resveratrol Advance Complex', 'resveratrol-advance-complex', 1499, 1799, 4.7, 89, 'Yeni', '150ml', 'Antioksidan', 'Resveratrol, C Vitamini, Çinko ve Quercetin içeren sıvı takviye.', '#7C3AED', '/products/resveratrol-advance-complex.png', 58, true),
-('3', 'NeuroDrops', 'neurodrops', 999, null, 4.9, 412, 'Çok Satan', '100ml', 'Beyin Sağlığı', 'B6 (Piridoksin) odaklı damla form takviye.', '#8B5CF6', '/products/neuro-drops.png', 307, true),
-('4', 'Phospholipid Complex', 'phospholipid-complex', 1199, null, 4.6, 156, null, '200mlX2', 'Hücre Sağlığı', 'Fosfolipid, Krill Oil, Magnezyum L-Treonat ve B6 içeren formül.', '#0891B2', '/products/phospholipid-complex.png', 89, true),
-('5', 'Karagen Kids', 'karagen-kids', 799, null, 4.8, 203, 'Çocuklara Özel', '150ml', 'Çocuk Sağlığı', 'Karagen içerikli çocuklara özel sıvı takviye.', '#3B82F6', '/products/karagen-kids.png', 213, true),
+('1', 'Sitikolin Plus+', 'sitikolin-plus', 1299, null, 4.8, 248, 'Çok Satan', '200ml', 'Beyin & Odak', 'Sitikolin, Omega-3 ve fosfatidilserin içeren sıvı takviye.', '#1D4ED8', '/products/sitikolin-sise.png', 142, true),
+('2', 'Resveratrol Advance Complex', 'resveratrol-advance-complex', 1499, 1799, 4.7, 89, 'Yeni', '150ml', 'Antioksidan', 'Resveratrol, C Vitamini, Çinko ve Quercetin içeren sıvı takviye.', '#7C3AED', '/products/resveratrol-sise.png', 58, true),
+('3', 'NeuroDrops', 'neurodrops', 999, null, 4.9, 412, 'Çok Satan', '100ml', 'Fosfolipid', 'B6 (Piridoksin) odaklı damla form takviye.', '#8B5CF6', '/products/neuro-drops.png', 307, true),
+('4', 'Lipozomal Fosfolipid Complex', 'phospholipid-complex', 1199, null, 4.6, 156, null, '200mlX2', 'Hücre Sağlığı', 'Fosfolipid, Krill Oil, Magnezyum L-Treonat ve B6 içeren formül.', '#0891B2', '/products/phospholipid-complex.png', 89, true),
+('5', 'Karagen Kids', 'karagen-kids', 799, null, 4.8, 203, 'Çocuklara Özel', '150ml', 'Çocuk', 'Karagen içerikli çocuklara özel sıvı takviye.', '#3B82F6', '/products/karagen-kids.png', 213, true),
 ('6', 'Omega 3 Balık Yağı', 'omega-3-balik-yagi', 899, null, 4.7, 334, null, '30 Kapsül', 'Omega & Yağ Asitleri', 'Omega-3, sitikolin ve B vitaminleri içeren kapsül form.', '#D97706', '/products/omega-3.png', 175, true)
 on conflict (id) do nothing;
 
