@@ -32,11 +32,11 @@ export function Newsletter() {
             transition={{ duration: 0.5 }}
           >
             <h2 className="text-3xl font-bold text-white mb-3">
-              Sağlıklı Yaşam İçin<br />
+              Ürün Bilgileri İçin<br />
               <span className="text-orange-500">İlk Adımı Atın</span>
             </h2>
             <p className="text-white/50 leading-relaxed max-w-md">
-              Kampanyalar, yeni ürünler ve sağlıklı yaşam ipuçları için bültenimize abone olun.
+              Kampanyalar, yeni ürünler ve ürün bilgilendirmeleri için bültenimize abone olun.
             </p>
           </motion.div>
 

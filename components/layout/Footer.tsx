@@ -32,6 +32,8 @@ const socialLinks = [
   { icon: Users,         label: "LinkedIn",  href: "https://linkedin.com" },
 ];
 
+const SITE_URL = "https://drmaxx.com.tr";
+
 export function Footer() {
   return (
     <footer className="bg-[#070D1A] text-white border-t border-white/10">
@@ -39,14 +41,14 @@ export function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-10">
           {/* Brand */}
           <div className="lg:col-span-2">
-            <Link href="/" className="inline-block mb-4">
+            <Link href={SITE_URL} className="inline-block mb-4">
               <span className="text-2xl font-black tracking-tight">
                 <span className="text-orange-500">DR.</span>
                 <span className="text-white">MAXX</span>
               </span>
             </Link>
             <p className="text-sm text-white/50 leading-relaxed max-w-xs">
-              Bilimsel formüllerle geliştirilmiş premium takviyeler ile daha sağlıklı bir yaşam için yanınızdayız.
+              Takviye edici gıda ürünlerini içerik ve kullanım bilgileriyle sunuyoruz.
             </p>
             <div className="flex items-center gap-2 mt-6">
               {socialLinks.map(({ icon: Icon, label, href }) => (

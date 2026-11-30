@@ -12,8 +12,8 @@ const trustItems = [
   },
   {
     icon: FlaskConical,
-    label: "Klinik Destekli",
-    desc: "Etkinliği bilimsel çalışmalarla kanıtlanmıştır.",
+    label: "İçerik Şeffaflığı",
+    desc: "İçerik ve kullanım bilgileri açıkça sunulur.",
     gmp: false,
   },
   {
@@ -24,8 +24,8 @@ const trustItems = [
   },
   {
     icon: Stethoscope,
-    label: "Doktor Onayı",
-    desc: "Uzmanlar tarafından tavsiye edilir.",
+    label: "Kalite Belgeleri",
+    desc: "Kalite ve belge bilgileri ürün sayfasında yer alır.",
     gmp: false,
   },
   {

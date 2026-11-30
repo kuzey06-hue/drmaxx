@@ -3,15 +3,16 @@ import { Footer } from "@/components/layout/Footer";
 import { Shield, Award, FlaskConical, Users, CheckCircle } from "lucide-react";
 
 export const metadata = {
-  title: "Hakkımızda | DR.MAXX",
-  description: "DR.MAXX, bilimsel formüllerle geliştirilmiş premium takviyeler üreten sağlık markasıdır.",
+  title: "DR.MAXX Hakkında",
+  description:
+    "DR.MAXX, takviye edici gıda ürünlerini içerik, kullanım talimatı ve kalite bilgileriyle Türkiye genelinde sunar.",
 };
 
 const values = [
-  { icon: FlaskConical, title: "Bilimsel Formüller", desc: "Her ürünümüz, klinik araştırmalara dayanan formüllerle geliştirilmektedir." },
+  { icon: FlaskConical, title: "Bilimsel Formüller", desc: "Ürün içerikleri ve kullanım talimatları açık biçimde sunulur." },
   { icon: Shield, title: "GMP Sertifikalı", desc: "Üretimimiz uluslararası GMP standartlarını karşılayan tesislerde gerçekleştirilir." },
-  { icon: Award, title: "Doktor Onaylı", desc: "Ürünlerimiz uzman doktorlar ve beslenme uzmanlarından onay almaktadır." },
-  { icon: Users, title: "Müşteri Odaklı", desc: "Sağlık yolculuğunuzda yanınızda olmak için 7/24 destek sunuyoruz." },
+  { icon: Award, title: "Kalite Standartları", desc: "Ürün bilgilerimiz içerik, kullanım talimatı ve kalite belgeleriyle birlikte sunulur." },
+  { icon: Users, title: "Müşteri Odaklı", desc: "Sipariş ve ürün bilgilendirme süreçlerinde 7/24 destek sunuyoruz." },
 ];
 
 const milestones = [
@@ -32,12 +33,12 @@ export default function HakkimizdaPage() {
         <div className="max-w-7xl mx-auto px-6 text-center">
           <p className="text-orange-500 text-xs font-bold uppercase tracking-widest mb-3">Hakkımızda</p>
           <h1 className="text-4xl md:text-5xl font-black text-white leading-tight mb-6">
-            Bilimi Sağlığa<br />
-            <span className="text-orange-500">Dönüştürüyoruz</span>
+            Bilimi Kaliteyle<br />
+            <span className="text-orange-500">Buluşturuyoruz</span>
           </h1>
           <p className="text-white/50 text-lg max-w-2xl mx-auto leading-relaxed">
-            DR.MAXX, 2018&apos;den bu yana bilimsel altyapılı formüllerle insanların daha sağlıklı,
-            daha enerjik ve daha bilinçli bir yaşam sürmelerine destek olmaktadır.
+            DR.MAXX, 2018&apos;den bu yana takviye edici gıda ürünlerini içerik şeffaflığı ve
+            kalite standartları odağıyla kullanıcılarla buluşturmaktadır.
           </p>
         </div>
       </div>
@@ -49,16 +50,16 @@ export default function HakkimizdaPage() {
             <div>
               <p className="text-orange-500 text-xs font-bold uppercase tracking-widest mb-3">Misyonumuz</p>
               <h2 className="text-3xl font-black text-gray-900 mb-6 leading-tight">
-                Herkes İçin Erişilebilir<br />Premium Sağlık
+                Herkes İçin Şeffaf<br />Ürün Bilgisi
               </h2>
               <p className="text-gray-500 leading-relaxed mb-6">
                 Amacımız, karmaşık bilimsel araştırmaları herkesin anlayabileceği ve hayatına
                 kolayca entegre edebileceği ürünlere dönüştürmektir. Kaliteden ödün vermeden,
-                şeffaf formülasyon anlayışımızla her bireyin sağlık potansiyelini en üst seviyeye
-                çıkarmak istiyoruz.
+                şeffaf formülasyon anlayışımızla ürün bilgilerini açık ve anlaşılır biçimde
+                sunmak istiyoruz.
               </p>
               <ul className="space-y-3">
-                {["Şeffaf içerik listesi", "Bağımsız laboratuvar testleri", "Klinik destekli dozajlar", "Türkiye'de üretim"].map(item => (
+                {["Şeffaf içerik listesi", "Bağımsız laboratuvar testleri", "Kullanım talimatına uygun dozaj bilgileri", "Türkiye'de üretim"].map(item => (
                   <li key={item} className="flex items-center gap-2.5 text-sm text-gray-600">
                     <CheckCircle size={16} className="text-orange-500 flex-shrink-0" />
                     {item}

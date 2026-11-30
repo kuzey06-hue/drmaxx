@@ -12,12 +12,12 @@ import { StarRating } from "./StarRating";
 
 /* ── Quiz verisi ── */
 const GOALS = [
-  { id: "focus",      label: "Odaklanma & Konsantrasyon", emoji: "🧠", categories: ["Nörobilim", "Beyin Sağlığı"] },
-  { id: "energy",     label: "Enerji & Vitalite",          emoji: "⚡", categories: ["Omega"] },
-  { id: "immunity",   label: "Bağışıklık Güçlendirme",     emoji: "🛡️", categories: ["Antioksidan"] },
-  { id: "brain",      label: "Beyin Sağlığı",              emoji: "💡", categories: ["Beyin Sağlığı", "Nörobilim"] },
-  { id: "kids",       label: "Çocuk Gelişimi",             emoji: "👶", categories: ["Çocuk Sağlığı"] },
-  { id: "antioxidant",label: "Antioksidan Destek",         emoji: "🌿", categories: ["Antioksidan"] },
+  { id: "focus",      label: "Nörobilim İçerikleri", emoji: "🧠", categories: ["Nörobilim", "Fosfolipid"] },
+  { id: "energy",     label: "Omega İçerikleri",          emoji: "⚡", categories: ["Omega"] },
+  { id: "immunity",   label: "Vitamin İçeriği",     emoji: "🛡️", categories: ["Antioksidan"] },
+  { id: "brain",      label: "Fosfolipid",              emoji: "💡", categories: ["Fosfolipid", "Nörobilim"] },
+  { id: "kids",       label: "Çocuk Ürünleri",             emoji: "👶", categories: ["Çocuk"] },
+  { id: "antioxidant",label: "Antioksidan İçerikler",         emoji: "🌿", categories: ["Antioksidan"] },
 ];
 
 const AGE_GROUPS = [
@@ -42,11 +42,11 @@ function scoreProducts(goalId: string, age: string, activity: string): Product[]
     let score = 0;
     if (goal.categories.includes(p.category)) score += 10;
     if (p.badge === "Çok Satan") score += 3;
-    if (p.badge === "Uzman Önerisi") score += 2;
+    if (p.badge === "Öne Çıkan") score += 2;
     score += p.rating;
     score += p.reviewCount / 100;
     // çocuk hedefiyse kids ürünü öne çıkar
-    if (goalId === "kids" && p.category === "Çocuk Sağlığı") score += 5;
+    if (goalId === "kids" && p.category === "Çocuk") score += 5;
     // yaşlı kullanıcılar için Omega önceliklendir
     if ((age === "45-60" || age === "60+") && p.category === "Omega") score += 2;
     return { product: p, score };
@@ -230,7 +230,7 @@ export function QuizModal({ open, onOpenChange }: QuizModalProps) {
                 {step === 3 && (
                   <div className="flex flex-col gap-3 pb-2">
                     <p className="text-xs text-gray-400 mb-1">
-                      Cevaplarınıza göre en uygun 3 ürün:
+                      Seçimlerinize göre listelenen 3 ürün:
                     </p>
                     {results.map((p, i) => (
                       <motion.div

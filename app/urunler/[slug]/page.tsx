@@ -20,8 +20,16 @@ export async function generateMetadata({ params }: Props) {
   const product = await getMergedProduct(slug);
   if (!product) return {};
   return {
-    title: `${product.name} | DR.MAXX`,
-    description: product.shortDesc ?? product.description,
+    title: `${product.name} Takviye Edici Gıda`,
+    description: `${product.name}; içerik, kullanım talimatı, uyarılar ve ürün bilgileriyle DR.MAXX üzerinde incelenebilir.`,
+    keywords: [
+      product.name,
+      product.category,
+      "takviye edici gıda",
+      "ürün içeriği",
+      "kullanım talimatı",
+      "DR.MAXX",
+    ],
   };
 }
 

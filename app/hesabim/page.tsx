@@ -1,5 +1,6 @@
 "use client";
 
+import { useCart } from "@/contexts/CartContext";
 import { useSession, signOut } from "next-auth/react";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
@@ -12,6 +13,8 @@ import {
   Package, User, LogOut, ChevronRight,
   ShoppingBag, MapPin, Bell, Shield,
 } from "lucide-react";
+
+const SITE_URL = "https://drmaxx.com.tr";
 
 interface OrderItem { productId: string; productName: string; quantity: number; price: number; }
 interface Order {
@@ -37,6 +40,9 @@ type Tab = "siparisler" | "profil";
 export default function HesabimPage() {
   const { data: session, status } = useSession();
   const router = useRouter();
+  const { reorder } = useCart();
+  const [reorderError, setReorderError] = useState("");
+  const [reordering, setReordering] = useState(false);
   const [tab, setTab] = useState<Tab>("siparisler");
   const [orders, setOrders] = useState<Order[]>([]);
   const [ordersLoading, setOrdersLoading] = useState(true);
@@ -111,7 +117,7 @@ export default function HesabimPage() {
             </div>
 
             <button
-              onClick={() => signOut({ callbackUrl: "/" })}
+              onClick={() => signOut({ callbackUrl: SITE_URL })}
               className="flex items-center gap-2 px-4 py-2.5 rounded-xl border border-gray-200 text-sm text-gray-500 hover:text-red-500 hover:border-red-200 hover:bg-red-50 transition-all"
             >
               <LogOut size={14} />
@@ -159,6 +165,7 @@ export default function HesabimPage() {
             ))}
           </div>
 
+          {reorderError && <p role="alert" className="text-red-600 mb-4">{reorderError}</p>}
           {/* ── SİPARİŞLER TABU ──────────────────────────────── */}
           {tab === "siparisler" && (
             <motion.div
@@ -210,6 +217,12 @@ export default function HesabimPage() {
                       <div className="flex items-center gap-2 text-xs text-gray-400">
                         <span>{order.paymentMethod}</span>
                       </div>
+                      <button disabled={reordering} className="text-sm text-orange-600 font-semibold disabled:opacity-50" onClick={async () => {
+                        setReordering(true); setReorderError("");
+                        try { await reorder(order.items); router.push("/sepet"); }
+                        catch (error) { setReorderError(error instanceof Error ? error.message : "Sipariş eklenemedi."); }
+                        finally { setReordering(false); }
+                      }}>Tekrar Sipariş Ver</button>
                       <p className="font-black text-gray-900">{fmt(order.total)}</p>
                     </div>
                   </div>
@@ -261,7 +274,7 @@ export default function HesabimPage() {
               </div>
 
               <button
-                onClick={() => signOut({ callbackUrl: "/" })}
+                onClick={() => signOut({ callbackUrl: SITE_URL })}
                 className="w-full flex items-center justify-center gap-2 py-3 rounded-2xl border-2 border-red-100 text-red-500 font-semibold text-sm hover:bg-red-50 transition-colors"
               >
                 <LogOut size={15} />

@@ -15,30 +15,11 @@ const HERO_SLIDES = [
 export function Hero() {
   const [activeSlide, setActiveSlide] = useState(0);
   const [mounted, setMounted] = useState(false);
-  const sectionRef = useRef<HTMLElement>(null);
-  const divRef = useRef<HTMLDivElement>(null);
   const touchStartXRef = useRef<number | null>(null);
   const slides = useMemo(() => HERO_SLIDES, []);
 
   useEffect(() => {
     setMounted(true);
-  }, []);
-
-  useEffect(() => {
-    if (!divRef.current || !sectionRef.current) return;
-    const mediaQuery = window.matchMedia("(min-width: 768px)");
-    const updateWidth = (e: MediaQueryListEvent | MediaQueryList) => {
-      if (e.matches) {
-        divRef.current!.style.width = "1905px";
-        sectionRef.current!.style.width = "1905px";
-      } else {
-        divRef.current!.style.width = "100%";
-        sectionRef.current!.style.width = "100%";
-      }
-    };
-    updateWidth(mediaQuery);
-    mediaQuery.addEventListener("change", updateWidth);
-    return () => mediaQuery.removeEventListener("change", updateWidth);
   }, []);
 
   useEffect(() => {
@@ -68,8 +49,8 @@ export function Hero() {
   };
 
   return (
-    <section ref={sectionRef} className="relative overflow-hidden md:overflow-visible md:flex md:justify-end -mx-4 md:mx-0">
-      <div ref={divRef} className="relative h-40 md:h-[800px] transition-colors duration-700" style={{ backgroundColor: slides[activeSlide]?.bgColor || "#fefefe" }}>
+    <section className="relative w-full overflow-hidden -mx-4 md:mx-0">
+      <div className="relative h-[42vw] min-h-[180px] max-h-[800px] w-screen md:w-full transition-colors duration-700" style={{ backgroundColor: slides[activeSlide]?.bgColor || "#fefefe" }}>
         {slides.map((slide, index) => (
           <Image
             key={`${slide.src}-${index}`}
@@ -78,7 +59,7 @@ export function Hero() {
             fill
             priority={index === 0}
             sizes="100vw"
-            className={`object-cover object-right transition-opacity duration-700 ${
+            className={`object-cover object-center transition-opacity duration-700 ${
               index === activeSlide ? "opacity-100" : "opacity-0"
             }`}
             onTouchStart={(e) => handleTouchStart(e.touches[0].clientX)}

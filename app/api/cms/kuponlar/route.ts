@@ -1,3 +1,4 @@
+import { isAdmin } from "@/lib/adminAccess";
 ﻿import { NextRequest, NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase";
 
@@ -40,6 +41,7 @@ export async function GET() {
 }
 
 export async function POST(req: NextRequest) {
+  if (!isAdmin(req)) return NextResponse.json({ error: "Yetkisiz işlem." }, { status: 401 });
   const body = await req.json();
   const code = typeof body.code === "string" ? body.code.toUpperCase().trim() : "";
   if (!code) return NextResponse.json({ error: "Kupon kodu zorunlu." }, { status: 400 });
@@ -78,6 +80,7 @@ export async function POST(req: NextRequest) {
 }
 
 export async function PUT(req: NextRequest) {
+  if (!isAdmin(req)) return NextResponse.json({ error: "Yetkisiz işlem." }, { status: 401 });
   const body = await req.json();
   const { id, ...rest } = body;
   if (!id) return NextResponse.json({ error: "ID zorunlu." }, { status: 400 });
@@ -98,6 +101,7 @@ export async function PUT(req: NextRequest) {
 }
 
 export async function DELETE(req: NextRequest) {
+  if (!isAdmin(req)) return NextResponse.json({ error: "Yetkisiz işlem." }, { status: 401 });
   const id = new URL(req.url).searchParams.get("id");
   if (!id) return NextResponse.json({ error: "ID zorunlu." }, { status: 400 });
 

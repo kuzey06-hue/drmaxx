@@ -19,15 +19,27 @@ const getTransport = () => {
     port,
     secure: port === 465,
     auth: { user, pass },
+    tls: {
+      rejectUnauthorized: false,
+    },
   });
 };
+
+export function getMailConfigStatus() {
+  return {
+    configured: Boolean(process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS),
+    host: process.env.SMTP_HOST ?? "",
+    port: Number(process.env.SMTP_PORT ?? 587),
+    from: process.env.SMTP_FROM ?? process.env.SMTP_USER ?? "",
+  };
+}
 
 export async function sendMail({ to, subject, html, text }: SendMailInput) {
   const recipients = [...new Set(to.map((item) => item.trim()).filter(Boolean))];
   if (recipients.length === 0) return { skipped: "no_recipients" };
 
   const transport = getTransport();
-  if (!transport) return { skipped: "smtp_not_configured" };
+  if (!transport) throw new Error("SMTP ayarları eksik: SMTP_HOST, SMTP_USER, SMTP_PASS");
 
   await transport.sendMail({
     from: process.env.SMTP_FROM ?? process.env.SMTP_USER,

@@ -378,7 +378,7 @@ export default function KuponlarPage() {
                           {form.type === "percent" ? `%${form.value} indirim` : `₺${form.value} indirim`}
                         </span>
                         {form.minOrder > 0 && <span className="text-gray-400"> · min ₺{form.minOrder}</span>}
-                        {form.expiresAt && <span className="text-gray-400"> · {new Date(form.expiresAt).toLocaleDateString("tr-TR")}'e kadar</span>}
+                        {form.expiresAt && <span className="text-gray-400"> · {new Date(form.expiresAt).toLocaleDateString("tr-TR")}&apos;e kadar</span>}
                       </div>
                     </div>
                   </div>

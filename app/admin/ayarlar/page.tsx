@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import {
   Store, Truck, CreditCard, Bell, Shield, Palette, Globe, Save, Eye, EyeOff,
-  Upload, Plus, X, Check, Building2, RefreshCw, Trash2,
+  Upload, Plus, X, Check, Building2, RefreshCw, Trash2, Send,
 } from "lucide-react";
 
 interface BankAccount {
@@ -214,6 +214,7 @@ export default function AyarlarPage() {
   } as Record<string, boolean>);
   const [notificationEmail, setNotificationEmail] = useState("admin@drmaxx.com.tr");
   const [orderNotificationEmails, setOrderNotificationEmails] = useState(["admin@drmaxx.com.tr", ""]);
+  const [testMailStatus, setTestMailStatus] = useState("");
 
   const [showPassword, setShowPassword] = useState(false);
   const [paymentMethods, setPaymentMethods] = useState([
@@ -273,6 +274,13 @@ export default function AyarlarPage() {
     }).catch(() => {});
     setSaved(true);
     setTimeout(() => setSaved(false), 2500);
+  };
+
+  const sendTestMail = async () => {
+    setTestMailStatus("Gönderiliyor...");
+    const res = await fetch("/api/admin/test-mail", { method: "POST" });
+    const data = await res.json().catch(() => ({}));
+    setTestMailStatus(res.ok ? "Test mail gönderildi." : data.error ?? "Test mail gönderilemedi.");
   };
 
   return (
@@ -705,6 +713,14 @@ export default function AyarlarPage() {
                   ))}
                 </div>
               </Field>
+              <Field label="Test Mail" hint="SMTP ve alıcı ayarını kontrol eder">
+                <div className="flex items-center gap-3">
+                  <button onClick={sendTestMail} className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-gray-800 text-white text-xs font-semibold hover:bg-gray-900 transition-colors">
+                    <Send size={13} /> Test Gönder
+                  </button>
+                  {testMailStatus && <span className="text-xs text-gray-500">{testMailStatus}</span>}
+                </div>
+              </Field>
             </div>
           )}
 
@@ -800,11 +816,11 @@ export default function AyarlarPage() {
               <p className="text-xs text-gray-400 mb-6">Arama motoru optimizasyonu</p>
 
               <Field label="Meta Başlık" hint="Tarayıcı sekmesi ve arama sonuçlarında görünür">
-                <Input defaultValue="DR.MAXX | Premium Takviye Markası" className="w-72" />
+                <Input defaultValue="Takviye Edici Gıda ve Vitamin Ürünleri | DR.MAXX" className="w-72" />
               </Field>
               <Field label="Meta Açıklama" hint="Arama sonuçlarında gösterilen kısa açıklama">
                 <textarea
-                  defaultValue="Bilimsel formüllerle geliştirilmiş premium besin takviyeleri. Beyin sağlığı, omega-3 ve daha fazlası."
+                  defaultValue="Takviye edici gıda ürünleri, içerik bilgileri ve kullanım talimatları."
                   rows={3}
                   className="w-72 rounded-xl border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-800 focus:border-orange-400 focus:bg-white focus:outline-none resize-none transition-all"
                 />

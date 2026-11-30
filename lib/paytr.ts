@@ -18,7 +18,7 @@ export interface PayTRConfig {
 
 export interface PayTROrderItem {
   name: string;
-  price: string; // kuruş cinsinden string "29900"
+  price: string; // TL decimal string, e.g. "299.00"
   quantity: number;
 }
 
@@ -52,7 +52,7 @@ export async function getPayTRToken(
     lang: config.lang ?? "tr",
   });
 
-  // user_basket: [[ad, fiyat(kuruş str), adet], ...]
+  // PayTR basket prices use TL; payment_amount uses kuruş.
   const user_basket = transaction.basket.map((item) => [
     item.name,
     item.price,
@@ -70,7 +70,7 @@ export async function getPayTRToken(
     currency: transaction.currency,
     merchant_ok_url: transaction.merchant_ok_url,
     merchant_fail_url: transaction.merchant_fail_url,
-    user_basket: [user_basket],
+    user_basket: user_basket,
   });
 
   return result as { status: "success" | "failed"; token?: string; reason?: string };
@@ -85,13 +85,27 @@ export function verifyPayTRCallback(
     total_amount: number;
     payment_type: string;
     currency?: string;
-  }) => void
-) {
+  }) => void | Promise<void>
+): Promise<void> {
   const paytr = new PayTR({
     merchant_id: config.merchant_id,
     merchant_key: config.merchant_key,
     merchant_salt: config.merchant_salt,
   });
 
-  paytr.getPost(body, onSuccess);
+  return new Promise((resolve, reject) => {
+    try {
+      paytr.getPost(body, (data: {
+        merchant_oid: string;
+        status: string;
+        total_amount: number;
+        payment_type: string;
+        currency?: string;
+      }) => {
+        Promise.resolve(onSuccess(data)).then(resolve).catch(reject);
+      });
+    } catch (error) {
+      reject(error);
+    }
+  });
 }

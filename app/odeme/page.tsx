@@ -16,14 +16,15 @@ interface BankAccount {
 }
 
 function fmt(n: number) {
-  return new Intl.NumberFormat("tr-TR", { style: "currency", currency: "TRY", maximumFractionDigits: 0 }).format(n);
+  return new Intl.NumberFormat("tr-TR", { style: "currency", currency: "TRY", minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(n);
 }
 
 const STEPS = ["Bilgiler", "Teslimat", "Ödeme"];
 
 export default function OdemePage() {
-  const { items, subtotal, qtyDiscount, getEffectivePrice, clearCart } = useCart();
+  const { items, subtotal, qtyDiscount, getEffectivePrice, clearCart, revalidate, pricingError, validating } = useCart();
   const kargo = subtotal >= 300 ? 0 : 29.90;
+  useEffect(() => { void revalidate(); }, [revalidate]);
 
   // Kupon state
   const [kuponKod, setKuponKod] = useState("");
@@ -32,7 +33,8 @@ export default function OdemePage() {
   const [kuponOK, setKuponOK] = useState<{ code: string; type: "percent" | "fixed"; value: number; discount: number } | null>(null);
 
   const indirim = kuponOK?.discount ?? 0;
-  const toplam = Math.max(0, subtotal + kargo - indirim);
+  const [verifiedTotal, setVerifiedTotal] = useState<number | null>(null);
+  const toplam = verifiedTotal ?? Math.max(0, subtotal + kargo - indirim);
 
   const applyKupon = async (codeToApply: string) => {
     if (!codeToApply.trim()) return false;
@@ -42,7 +44,7 @@ export default function OdemePage() {
     const res = await fetch("/api/cms/kuponlar/validate", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ code: codeToApply.trim(), orderTotal: subtotal + kargo }),
+      body: JSON.stringify({ code: codeToApply.trim(), items: items.map(i => ({ productId: i.id, quantity: i.quantity })) }),
     });
     const data = await res.json();
     if (data.ok) {
@@ -75,10 +77,10 @@ export default function OdemePage() {
     const fromQuery = params.get("kupon");
     const fromStorage = localStorage.getItem("drmaxx_coupon_code");
     const initial = (fromQuery || fromStorage || "").trim().toUpperCase();
-    if (!initial || kuponOK) return;
+    if (!initial || !items.length) return;
     setKuponKod(initial);
     void applyKupon(initial);
-  }, [kuponOK, subtotal, kargo]);
+  }, [subtotal, kargo]);
 
   const [step, setStep] = useState(0);
   const [invoiceType, setInvoiceType] = useState<"bireysel" | "kurumsal">("bireysel");
@@ -87,6 +89,20 @@ export default function OdemePage() {
     tcKimlik: "", vergiNo: "", vergiDairesi: "", firmaAdi: "",
     adres: "", ilce: "", il: "", postaKodu: "",
   });
+  const contactValid = Boolean(
+    form.ad.trim() &&
+    form.soyad.trim() &&
+    form.email.trim() &&
+    form.telefon.trim() &&
+    (invoiceType === "bireysel" ||
+      (form.firmaAdi.trim() && form.vergiNo.trim() && form.vergiDairesi.trim()))
+  );
+  const deliveryValid = Boolean(
+    form.adres.trim() &&
+    form.ilce.trim() &&
+    form.il.trim() &&
+    form.postaKodu.trim()
+  );
 
   // Ödeme yöntemi
   const [paymentMethod, setPaymentMethod] = useState<"kart" | "havale">("kart");
@@ -135,16 +151,18 @@ export default function OdemePage() {
       setForm(p => ({ ...p, [k]: e.target.value }));
 
   /* ────────── ADIM 1 → 2: sipariş oluştur + PayTR token al ────────── */
-  const handleProceedToPayment = async () => {
+  const handleProceedToPayment = async (method = paymentMethod) => {
+    if (!contactValid || !deliveryValid) {
+      setPaytrError("Lütfen zorunlu alanları doldurun.");
+      return;
+    }
     setLoadingPayment(true);
     setPaytrError(null);
 
-    // Order number'ı hemen üret (Vercel dosya yazamasa bile çalışsın)
-    const generatedOrderNo = `DM${Date.now()}`;
-    setCurrentOrderNo(generatedOrderNo);
-
     try {
-      // 1. Siparişi kaydet (başarısız olsa da devam et)
+      const latest = await revalidate();
+      if (!latest) throw new Error("Sepet doğrulanamadı. Sepete dönüp yeniden deneyiniz.");
+      // Persist only a server-priced order; never continue on failure.
       const orderRes = await fetch("/api/cms/orders", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -158,50 +176,27 @@ export default function OdemePage() {
           vergiNo:      invoiceType === "kurumsal" ? form.vergiNo     : undefined,
           vergiDairesi: invoiceType === "kurumsal" ? form.vergiDairesi : undefined,
           firmaAdi:     invoiceType === "kurumsal" ? form.firmaAdi    : undefined,
-          items: items.map(i => ({
-            productId: i.id,
-            productName: i.name,
-            quantity: i.quantity,
-            price: i.price,
-          })),
-          total: toplam,
-          status: "Beklemede",
-          paymentMethod: paymentMethod === "havale" ? "Havale/EFT" : "PayTR",
+          items: latest.items.map(i => ({ productId: i.id, quantity: i.quantity })),
+          paymentMethod: method === "havale" ? "Havale/EFT" : "PayTR",
           kuponKod: kuponOK?.code ?? null,
-          indirim: indirim,
-          orderNo: generatedOrderNo,
         }),
-      }).catch(() => null);
+      });
 
-      const order = await orderRes?.json().catch(() => null);
-      const finalOrderNo = order?.orderNo ?? generatedOrderNo;
+      const order = await orderRes.json();
+      if (!orderRes.ok || !order.orderNo || !order.checkoutProof) throw new Error(order.error || "Sipariş kaydedilemedi.");
+      const finalOrderNo = order.orderNo;
       setCurrentOrderNo(finalOrderNo);
-
-      // Kupon kullanım sayısını artır
-      if (kuponOK) {
-        fetch("/api/cms/kuponlar/validate", {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ code: kuponOK.code }),
-        }).catch(() => {});
-      }
+      setVerifiedTotal(order.total);
+      localStorage.setItem("lastOrderNo", finalOrderNo);
+      if (method === "havale") { setStep(2); return finalOrderNo; }
 
       // 2. PayTR token iste
       const tokenRes = await fetch("/api/paytr/get-token", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          user_name:    `${form.ad} ${form.soyad}`,
-          user_address: `${form.adres}, ${form.ilce}/${form.il}`,
-          user_phone:   form.telefon || "05000000000",
-          email:        form.email,
           merchant_oid: finalOrderNo,
-          payment_amount: Math.round(toplam * 100), // kuruş
-          basket: items.map(i => ({
-            name: i.name,
-            price: String(Math.round(i.price * 100)),
-            quantity: i.quantity,
-          })),
+          checkoutProof: order.checkoutProof,
         }),
       });
 
@@ -209,37 +204,22 @@ export default function OdemePage() {
 
       if (tokenData.status === "success" && tokenData.token) {
         setPaytrToken(tokenData.token);
+        setStep(2);
       } else {
-        setPaytrError(tokenData.reason || "PayTR bağlantısı kurulamadı.");
+        throw new Error(tokenData.reason || "PayTR bağlantısı kurulamadı.");
       }
-    } catch {
-      setPaytrError("Bağlantı hatası. Lütfen tekrar deneyin.");
+    } catch (error) {
+      setPaytrError(error instanceof Error ? error.message : "Bağlantı hatası. Lütfen tekrar deneyin.");
     } finally {
       setLoadingPayment(false);
-      setStep(2);
     }
-  };
-
-  /* ────────── Demo / test modu bypass ────────── */
-  const handleDemoOrder = async () => {
-    if (!currentOrderNo) return;
-    setLoadingPayment(true);
-    await fetch("/api/cms/orders", {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ orderNo: currentOrderNo, status: "İşleniyor", paymentType: "Demo" }),
-    });
-    localStorage.setItem("lastOrderNo", currentOrderNo);
-    clearCart();
-    window.location.href = "/odeme/basarili";
   };
 
   /* ────────── Havale / EFT ile sipariş onayla ────────── */
   const handleHavaleOrder = async () => {
-    if (!currentOrderNo) return;
-    setLoadingPayment(true);
-    // Havale siparişi "Beklemede" kalır — banka transferi bekleniyor
-    localStorage.setItem("lastOrderNo", currentOrderNo);
+    const orderNo = await handleProceedToPayment("havale");
+    if (!orderNo) return;
+    localStorage.setItem("lastOrderNo", orderNo);
     clearCart();
     window.location.href = "/odeme/basarili?havale=1";
   };
@@ -289,10 +269,10 @@ export default function OdemePage() {
                 <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 space-y-5">
                   <h2 className="font-bold text-gray-900 text-lg">İletişim Bilgileri</h2>
                   <div className="grid grid-cols-2 gap-4">
-                    <Field label="Ad" value={form.ad} onChange={set("ad")} placeholder="Adınız" />
-                    <Field label="Soyad" value={form.soyad} onChange={set("soyad")} placeholder="Soyadınız" />
-                    <Field label="E-posta" value={form.email} onChange={set("email")} placeholder="ornek@email.com" type="email" className="col-span-2" />
-                    <Field label="Telefon" value={form.telefon} onChange={set("telefon")} placeholder="05XX XXX XX XX" className="col-span-2" />
+                    <Field label="Ad" value={form.ad} onChange={set("ad")} placeholder="Adınız" required />
+                    <Field label="Soyad" value={form.soyad} onChange={set("soyad")} placeholder="Soyadınız" required />
+                    <Field label="E-posta" value={form.email} onChange={set("email")} placeholder="ornek@email.com" type="email" className="col-span-2" required />
+                    <Field label="Telefon" value={form.telefon} onChange={set("telefon")} placeholder="05XX XXX XX XX" className="col-span-2" required />
                   </div>
 
                   {/* Fatura tipi */}
@@ -319,13 +299,13 @@ export default function OdemePage() {
                     <Field label="TC Kimlik No" value={form.tcKimlik} onChange={set("tcKimlik")} placeholder="XXXXXXXXXXX" maxLength={11} />
                   ) : (
                     <div className="grid grid-cols-2 gap-4">
-                      <Field label="Firma Adı" value={form.firmaAdi} onChange={set("firmaAdi")} placeholder="Firma Unvanı" className="col-span-2" />
-                      <Field label="Vergi No" value={form.vergiNo} onChange={set("vergiNo")} placeholder="0000000000" />
-                      <Field label="Vergi Dairesi" value={form.vergiDairesi} onChange={set("vergiDairesi")} placeholder="Vergi Dairesi" />
+                      <Field label="Firma Adı" value={form.firmaAdi} onChange={set("firmaAdi")} placeholder="Firma Unvanı" className="col-span-2" required />
+                      <Field label="Vergi No" value={form.vergiNo} onChange={set("vergiNo")} placeholder="0000000000" required />
+                      <Field label="Vergi Dairesi" value={form.vergiDairesi} onChange={set("vergiDairesi")} placeholder="Vergi Dairesi" required />
                     </div>
                   )}
 
-                  <button onClick={() => setStep(1)} disabled={!form.ad || !form.soyad || !form.email}
+                  <button onClick={() => setStep(1)} disabled={!contactValid}
                     className="w-full flex items-center justify-center gap-2 py-3.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-bold transition-colors disabled:opacity-40">
                     Devam Et <ArrowRight size={16} />
                   </button>
@@ -339,23 +319,57 @@ export default function OdemePage() {
                   <div className="grid grid-cols-2 gap-4">
                     <div className="col-span-2">
                       <label className="text-xs font-bold text-gray-500 uppercase tracking-wide block mb-1.5">Adres</label>
-                      <textarea value={form.adres} onChange={set("adres")} rows={3}
+                      <textarea value={form.adres} onChange={set("adres")} rows={3} required
                         placeholder="Mahalle, cadde, sokak, bina/daire no"
                         className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm focus:border-orange-400 focus:bg-white focus:outline-none resize-none" />
                     </div>
-                    <Field label="İlçe" value={form.ilce} onChange={set("ilce")} placeholder="İlçe" />
+                    <Field label="İlçe" value={form.ilce} onChange={set("ilce")} placeholder="İlçe" required />
                     <div>
                       <label className="text-xs font-bold text-gray-500 uppercase tracking-wide block mb-1.5">İl</label>
-                      <select value={form.il} onChange={set("il")} className="h-10 w-full rounded-xl border border-gray-200 bg-gray-50 px-3 text-sm focus:border-orange-400 focus:bg-white focus:outline-none">
+                      <select value={form.il} onChange={set("il")} required className="h-10 w-full rounded-xl border border-gray-200 bg-gray-50 px-3 text-sm focus:border-orange-400 focus:bg-white focus:outline-none">
                         <option value="">Seçin...</option>
                         {["İstanbul","Ankara","İzmir","Bursa","Antalya","Adana","Konya","Gaziantep","Mersin","Kayseri","Diğer"].map(il => <option key={il}>{il}</option>)}
                       </select>
                     </div>
-                    <Field label="Posta Kodu" value={form.postaKodu} onChange={set("postaKodu")} placeholder="34XXX" />
+                    <Field label="Posta Kodu" value={form.postaKodu} onChange={set("postaKodu")} placeholder="34XXX" required />
                   </div>
+
+                  <div>
+                    <p className="text-sm font-bold text-gray-700 mb-3">Odeme Yontemi</p>
+                    <div className={`grid gap-3 ${bankaActive && bankAccounts.length > 0 ? "grid-cols-2" : "grid-cols-1"}`}>
+                      <button
+                        onClick={() => setPaymentMethod("kart")}
+                        className={`flex items-center gap-3 p-4 rounded-xl border-2 text-left transition-all ${paymentMethod === "kart" ? "border-orange-400 bg-orange-50" : "border-gray-200 hover:border-gray-300"}`}
+                      >
+                        <div className={`w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0 ${paymentMethod === "kart" ? "bg-orange-500" : "bg-gray-100"}`}>
+                          <CreditCard size={16} className={paymentMethod === "kart" ? "text-white" : "text-gray-400"} />
+                        </div>
+                        <div>
+                          <p className={`text-sm font-bold ${paymentMethod === "kart" ? "text-orange-700" : "text-gray-700"}`}>Kredi / Banka Karti</p>
+                          <p className="text-[10px] text-gray-400 mt-0.5">Visa, Mastercard, Troy</p>
+                        </div>
+                      </button>
+
+                      {bankaActive && bankAccounts.length > 0 && (
+                        <button
+                          onClick={() => setPaymentMethod("havale")}
+                          className={`flex items-center gap-3 p-4 rounded-xl border-2 text-left transition-all ${paymentMethod === "havale" ? "border-gray-700 bg-gray-50" : "border-gray-200 hover:border-gray-300"}`}
+                        >
+                          <div className={`w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0 ${paymentMethod === "havale" ? "bg-gray-700" : "bg-gray-100"}`}>
+                            <Building2 size={16} className={paymentMethod === "havale" ? "text-white" : "text-gray-400"} />
+                          </div>
+                          <div>
+                            <p className={`text-sm font-bold ${paymentMethod === "havale" ? "text-gray-900" : "text-gray-700"}`}>Havale / EFT</p>
+                            <p className="text-[10px] text-gray-400 mt-0.5">{bankAccounts.length} hesap mevcut</p>
+                          </div>
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                  {paytrError && <p role="alert" className="text-sm text-red-600 mb-3">{paytrError}</p>}
                   <div className="flex gap-3">
                     <button onClick={() => setStep(0)} className="px-5 py-3 rounded-xl border border-gray-200 text-sm text-gray-600 hover:bg-gray-50 transition-colors">Geri</button>
-                    <button onClick={handleProceedToPayment} disabled={!form.adres || !form.il || loadingPayment}
+                    <button onClick={() => setStep(2)} disabled={!deliveryValid || loadingPayment || validating || !!pricingError}
                       className="flex-1 flex items-center justify-center gap-2 py-3 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-bold transition-colors disabled:opacity-40">
                       {loadingPayment ? (
                         <><span className="animate-spin inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full" /> Yükleniyor...</>
@@ -367,7 +381,7 @@ export default function OdemePage() {
                 </div>
               )}
 
-              {/* ADIM 2: ÖDEME — PayTR iFrame veya Demo */}
+              {/* ADIM 2: Sunucuda doğrulanan ödeme */}
               {step === 2 && (
                 <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
                   <div className="flex items-center gap-2 px-6 py-4 border-b border-gray-100">
@@ -384,6 +398,7 @@ export default function OdemePage() {
                     }`}
                   >
                     <button
+                      disabled={loadingPayment || !!currentOrderNo}
                       onClick={() => setPaymentMethod("kart")}
                       className={`flex items-center gap-3 p-4 rounded-xl border-2 text-left transition-all ${paymentMethod === "kart" ? "border-orange-400 bg-orange-50" : "border-gray-200 hover:border-gray-300"}`}
                     >
@@ -398,6 +413,7 @@ export default function OdemePage() {
 
                     {bankaActive && bankAccounts.length > 0 && (
                       <button
+                        disabled={loadingPayment || !!currentOrderNo}
                         onClick={() => setPaymentMethod("havale")}
                         className={`flex items-center gap-3 p-4 rounded-xl border-2 text-left transition-all ${paymentMethod === "havale" ? "border-gray-700 bg-gray-50" : "border-gray-200 hover:border-gray-300"}`}
                       >
@@ -439,29 +455,15 @@ export default function OdemePage() {
                             <div className="flex items-start gap-3 bg-amber-50 border border-amber-200 rounded-xl p-4">
                               <AlertCircle size={16} className="text-amber-500 flex-shrink-0 mt-0.5" />
                               <div>
-                                <p className="text-sm font-semibold text-amber-700">PayTR Bilgisi</p>
+                                <p className="text-sm font-semibold text-amber-700">Ödeme başlatılamadı</p>
                                 <p className="text-xs text-amber-600 mt-0.5">{paytrError}</p>
-                                <p className="text-xs text-amber-500 mt-1">
-                                  Canlıya geçmek için <strong>.env.local</strong> dosyasında PayTR kimlik bilgilerini doldurun.
-                                </p>
+
                               </div>
                             </div>
                           )}
-                          <div className="bg-blue-50 border border-blue-200 rounded-xl p-4">
-                            <p className="text-sm font-bold text-blue-700 mb-1">🧪 Test / Demo Modu</p>
-                            <p className="text-xs text-blue-600 leading-relaxed">
-                              PayTR entegrasyonu için merchant bilgileri gereklidir. Şu an demo modunda sipariş oluşturabilirsiniz.
-                              Sipariş <strong>#{currentOrderNo}</strong> sisteme kaydedildi.
-                            </p>
-                          </div>
-                          <div className="border border-gray-100 rounded-xl p-4 space-y-3 text-sm text-gray-600">
-                            <div className="flex justify-between"><span>Müşteri</span><span className="font-semibold">{form.ad} {form.soyad}</span></div>
-                            <div className="flex justify-between"><span>E-posta</span><span className="font-semibold">{form.email}</span></div>
-                            <div className="flex justify-between border-t border-gray-100 pt-3"><span className="font-bold">Toplam</span><span className="font-black text-orange-500 text-base">{fmt(toplam)}</span></div>
-                          </div>
-                          <button onClick={handleDemoOrder} disabled={loadingPayment}
-                            className="w-full flex items-center justify-center gap-2 py-3.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-bold transition-colors disabled:opacity-50 shadow-lg shadow-orange-200">
-                            {loadingPayment ? "İşleniyor..." : <><Check size={15} /> Siparişi Onayla (Demo)</>}
+                          <button onClick={() => void handleProceedToPayment("kart")} disabled={loadingPayment || validating || !!pricingError}
+                            className="w-full rounded-xl bg-orange-500 px-5 py-3 text-white font-bold disabled:opacity-50">
+                            {loadingPayment ? "Doğrulanıyor..." : "Güvenli Ödemeyi Başlat"}
                           </button>
                           <button onClick={() => setStep(1)} className="w-full py-2.5 rounded-xl border border-gray-200 text-sm text-gray-500 hover:bg-gray-50 transition-colors">
                             Geri Dön
@@ -471,6 +473,7 @@ export default function OdemePage() {
                     </>
                   )}
 
+                  {paymentMethod === "havale" && paytrError && <p role="alert" className="p-4 text-red-600">{paytrError}</p>}
                   {/* ── HAVALE / EFT ── */}
                   {paymentMethod === "havale" && (
                     <div className="p-6 space-y-5">
@@ -675,15 +678,15 @@ function BankRow({ label, value, mono = false }: { label: string; value: string;
   );
 }
 
-function Field({ label, value, onChange, placeholder, type = "text", className = "", maxLength }: {
+function Field({ label, value, onChange, placeholder, type = "text", className = "", maxLength, required = false }: {
   label: string; value: string;
   onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
-  placeholder?: string; type?: string; className?: string; maxLength?: number;
+  placeholder?: string; type?: string; className?: string; maxLength?: number; required?: boolean;
 }) {
   return (
     <div className={className}>
       <label className="text-xs font-bold text-gray-500 uppercase tracking-wide block mb-1.5">{label}</label>
-      <input type={type} value={value} onChange={onChange} placeholder={placeholder} maxLength={maxLength}
+      <input type={type} value={value} onChange={onChange} placeholder={placeholder} maxLength={maxLength} required={required}
         className="h-10 w-full rounded-xl border border-gray-200 bg-gray-50 px-3 text-sm focus:border-orange-400 focus:bg-white focus:outline-none" />
     </div>
   );

@@ -1,3 +1,4 @@
+import { isAdmin } from "@/lib/adminAccess";
 import { NextRequest, NextResponse } from "next/server";
 import { supabase, supabaseAdmin } from "@/lib/supabase";
 import { createAdminNotification } from "@/lib/adminNotifications";
@@ -53,6 +54,7 @@ export async function GET() {
 
 // POST /api/cms/products
 export async function POST(req: NextRequest) {
+  if (!isAdmin(req)) return NextResponse.json({ error: "Yetkisiz işlem." }, { status: 401 });
   const body = await req.json();
   const slug = body.slug || body.name.toLowerCase()
     .replace(/ğ/g, "g").replace(/ü/g, "u").replace(/ş/g, "s")
@@ -75,6 +77,7 @@ export async function POST(req: NextRequest) {
 
 // PUT /api/cms/products
 export async function PUT(req: NextRequest) {
+  if (!isAdmin(req)) return NextResponse.json({ error: "Yetkisiz işlem." }, { status: 401 });
   const body = await req.json();
   const { id, ...rest } = body;
   const row = toDb(rest);
@@ -93,6 +96,7 @@ export async function PUT(req: NextRequest) {
 
 // DELETE /api/cms/products?id=xxx
 export async function DELETE(req: NextRequest) {
+  if (!isAdmin(req)) return NextResponse.json({ error: "Yetkisiz işlem." }, { status: 401 });
   const id = new URL(req.url).searchParams.get("id");
   const { error } = await supabaseAdmin.from("products").delete().eq("id", id!);
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });

@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 
 import { motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
@@ -23,13 +24,13 @@ export function PopularProducts({ products }: Props) {
             <h2 className="text-3xl font-bold text-gray-900">Popüler Ürünler</h2>
             <p className="text-gray-500 mt-2">En çok tercih edilen ve en yüksek puan alan ürünlerimizi keşfedin.</p>
           </div>
-          <a
+          <Link
             href="/urunler"
             className="hidden md:flex items-center gap-1.5 text-sm font-semibold text-orange-500 hover:text-orange-600 transition-colors group"
           >
             Tüm Ürünler
             <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
-          </a>
+          </Link>
         </motion.div>
 
         {/* Grid */}
@@ -40,13 +41,13 @@ export function PopularProducts({ products }: Props) {
         </div>
 
         <div className="flex justify-center mt-8 md:hidden">
-          <a
+          <Link
             href="/urunler"
             className="flex items-center gap-1.5 text-sm font-semibold text-orange-500"
           >
             Tüm Ürünler
             <ArrowRight size={16} />
-          </a>
+          </Link>
         </div>
       </div>
     </section>

@@ -22,7 +22,7 @@ insert into cms_content (key, content, updated_at) values
       "status":"Yayında",
       "metaTitle":"Hakkımızda | DR.MAXX",
       "metaDesc":"DR.MAXX hakkında bilgi edinin.",
-      "content":"DR.MAXX, bilimsel formülleriyle öne çıkan bir sağlık takviyesi markasıdır.\n\nAmacımız, insanların daha sağlıklı ve enerjik bir yaşam sürmelerine yardımcı olmak için kaliteli takviye ürünleri sunmaktır.\n\nÜrünlerimiz kalite standartlarına uygun tesislerde üretilir."
+      "content":"DR.MAXX, bilimsel formülleriyle öne çıkan bir sağlık takviyesi markasıdır.\n\nAmacımız, takviye edici gıda ürünlerini içerik, kullanım ve kalite bilgileriyle şeffaf biçimde sunmaktır.\n\nÜrünlerimiz kalite standartlarına uygun tesislerde üretilir."
     },
     {
       "id":2,

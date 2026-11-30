@@ -17,22 +17,23 @@ import Image from "next/image";
 const navLinks = [
   { label: "Anasayfa", href: "/", hasDropdown: false },
   { label: "Ürünler", href: "/urunler", hasDropdown: false },
-  { label: "Affiliate", href: "/affiliate", hasDropdown: false },
   { label: "Kategoriler", href: "/urunler", hasDropdown: true },
   { label: "Blog", href: "/blog", hasDropdown: false },
   { label: "Hakkımızda", href: "/hakkimizda", hasDropdown: false },
   { label: "İletişim", href: "/iletisim", hasDropdown: false },
 ];
 
+const SITE_URL = "https://drmaxx.com.tr";
+
 const categories = [
-  { label: "Beyin & Odak",       desc: "Bilişsel performans ve konsantrasyon", slug: "Nörobilim",      icon: Brain,      color: "#6366F1", bg: "#EEF2FF" },
-  { label: "Antioksidan",        desc: "Serbest radikal koruması",             slug: "Antioksidan",    icon: Sparkles,   color: "#F97316", bg: "#FFF7ED" },
-  { label: "Beyin Sağlığı",      desc: "Nöroplastisite ve hücre desteği",      slug: "Beyin Sağlığı",  icon: HeartIcon,  color: "#8B5CF6", bg: "#F5F3FF" },
-  { label: "Çocuk Sağlığı",      desc: "Büyüme ve gelişim desteği",            slug: "Çocuk Sağlığı",  icon: Baby,       color: "#10B981", bg: "#ECFDF5" },
-  { label: "Omega & Yağ Asitleri", desc: "Kalp ve damar sağlığı",              slug: "Omega",          icon: Droplets,   color: "#0EA5E9", bg: "#F0F9FF" },
-  { label: "Bağışıklık",         desc: "İmmün sistem güçlendirme",              slug: "Bağışıklık",     icon: Shield,     color: "#059669", bg: "#ECFDF5" },
-  { label: "Enerji & Performans", desc: "Vücut ve zihin enerjisi",             slug: "Performans",     icon: Zap,        color: "#EAB308", bg: "#FEFCE8" },
-  { label: "Vitamin & Mineral",  desc: "Temel besin desteği",                  slug: "Vitamin",        icon: Leaf,       color: "#22C55E", bg: "#F0FDF4" },
+  { label: "Nörobilim",       desc: "Sitikolin ve benzeri içerikler", slug: "Nörobilim",      icon: Brain,      color: "#6366F1", bg: "#EEF2FF" },
+  { label: "Antioksidan",        desc: "Resveratrol ve benzeri içerikler",             slug: "Antioksidan",    icon: Sparkles,   color: "#F97316", bg: "#FFF7ED" },
+  { label: "Fosfolipid",      desc: "Fosfolipid içerikli ürünler",      slug: "Fosfolipid",  icon: HeartIcon,  color: "#8B5CF6", bg: "#F5F3FF" },
+  { label: "Çocuk",      desc: "Çocuk kullanımına uygun ürünler",            slug: "Çocuk",  icon: Baby,       color: "#10B981", bg: "#ECFDF5" },
+  { label: "Omega & Yağ Asitleri", desc: "EPA ve DHA içerikleri",              slug: "Omega",          icon: Droplets,   color: "#0EA5E9", bg: "#F0F9FF" },
+  { label: "Vitamin İçerikleri",         desc: "Vitamin içerikleri",              slug: "Vitamin İçerikleri",     icon: Shield,     color: "#059669", bg: "#ECFDF5" },
+  { label: "Performans", desc: "Vitamin ve mineral içerikleri",             slug: "Performans",     icon: Zap,        color: "#EAB308", bg: "#FEFCE8" },
+  { label: "Vitamin & Mineral",  desc: "Vitamin ve mineral içerikleri",                  slug: "Vitamin",        icon: Leaf,       color: "#22C55E", bg: "#F0FDF4" },
 ];
 
 export function Navbar() {
@@ -65,7 +66,7 @@ export function Navbar() {
         <div className="max-w-7xl mx-auto px-6">
           <div className="flex h-16 items-center gap-6">
             {/* Logo */}
-            <Link href="/" className="flex-shrink-0">
+            <Link href={SITE_URL} className="flex-shrink-0">
               <span className="text-2xl font-black tracking-tight">
                 <span className="text-orange-500">DR.</span>
                 <span className="text-white">MAXX</span>
@@ -107,7 +108,7 @@ export function Navbar() {
                             <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
                               <div>
                                 <p className="text-sm font-bold text-gray-900">Tüm Kategoriler</p>
-                                <p className="text-xs text-gray-400 mt-0.5">Sağlık hedefinize göre takviye seçin</p>
+                                <p className="text-xs text-gray-400 mt-0.5">İçeriğe göre takviye seçin</p>
                               </div>
                               <Link
                                 href="/urunler"
@@ -141,7 +142,7 @@ export function Navbar() {
 
                             <div className="px-5 py-3 bg-gradient-to-r from-orange-50 to-amber-50 border-t border-orange-100 flex items-center justify-between">
                               <p className="text-xs text-gray-600">
-                                <span className="font-bold text-orange-500">Size En Uygun Ürünü</span> bulmak için testi başlatın
+                                <span className="font-bold text-orange-500">Ürün Bulucu</span> ile içerikleri karşılaştırın
                               </p>
                               <Link
                                 href="/#urun-bulucu"
@@ -289,7 +290,7 @@ export function Navbar() {
                         </Link>
                         <div className="border-t border-gray-100 mt-1 pt-1">
                           <button
-                            onClick={() => signOut({ callbackUrl: "/" })}
+                            onClick={() => signOut({ callbackUrl: SITE_URL })}
                             className="w-full flex items-center gap-2.5 px-4 py-2.5 text-sm text-red-500 hover:bg-red-50 transition-colors"
                           >
                             <User size={14} /> Çıkış Yap

@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 
 import { motion } from "framer-motion";
 import { ArrowRight, Quote } from "lucide-react";
@@ -21,13 +22,13 @@ export function Testimonials() {
             <h2 className="text-3xl font-bold text-gray-900">Gerçek Kullanıcı Deneyimleri</h2>
             <p className="text-gray-500 mt-2">Binlerce memnun müşterimizden sadece bazıları.</p>
           </div>
-          <a
+          <Link
             href="/yorumlar"
             className="hidden md:flex items-center gap-1.5 text-sm font-semibold text-orange-500 hover:text-orange-600 transition-colors group"
           >
             Tüm Yorumlar
             <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
-          </a>
+          </Link>
         </motion.div>
 
         {/* Cards */}
@@ -51,7 +52,7 @@ export function Testimonials() {
               </div>
 
               {/* Comment */}
-              <p className="text-sm text-gray-600 leading-relaxed italic">"{t.comment}"</p>
+              <p className="text-sm text-gray-600 leading-relaxed italic">&quot;{t.comment}&quot;</p>
 
               {/* Footer */}
               <div className="flex items-center gap-3 mt-auto pt-3 border-t border-gray-100">

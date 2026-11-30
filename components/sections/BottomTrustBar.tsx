@@ -8,7 +8,7 @@ const items = [
   { icon: Clock, title: "Hızlı Teslimat", desc: "Aynı gün kargo imkânı" },
   { icon: Lock, title: "Güvenli Ödeme", desc: "256 bit SSL ile güvenli alışveriş" },
   { icon: RotateCcw, title: "30 Gün İade", desc: "Koşulsuz iade garantisi" },
-  { icon: Headphones, title: "7/24 Destek", desc: "Uzman ekibimiz yanınızda" },
+  { icon: Headphones, title: "7/24 Destek", desc: "Destek ekibimiz yanınızda" },
 ];
 
 export function BottomTrustBar() {

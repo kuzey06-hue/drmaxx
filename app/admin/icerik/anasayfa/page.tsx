@@ -29,7 +29,7 @@ const DEFAULT_CMS: HomePageCms = {
   hero: {
     title: "İLERİ FORMÜLLER.\nDAHA İYİ SONUÇLAR.",
     subtitle:
-      "Bilimsel olarak geliştirilmiş premium takviyeler ile potansiyelinizi üst düzeye çıkarın.",
+      "Takviye edici gıda ürünlerini içerik ve kullanım bilgileriyle keşfedin.",
     ctaText: "Ürünleri Keşfet",
     image: "/products/hero.jpg",
     mobileSlides: DEFAULT_MOBILE_SLIDES,

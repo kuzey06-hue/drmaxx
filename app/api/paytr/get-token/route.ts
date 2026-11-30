@@ -1,6 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getPayTRToken, PayTRConfig } from "@/lib/paytr";
 
+import { supabaseAdmin } from "@/lib/supabase";
+import { quoteCart } from "@/lib/serverPricing";
+import { toKurus } from "@/lib/pricing";
+import { verifyCheckoutProof } from "@/lib/checkoutProof";
+
 /**
  * POST /api/paytr/get-token
  *
@@ -14,8 +19,19 @@ import { getPayTRToken, PayTRConfig } from "@/lib/paytr";
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    const merchantOidRaw = String(body.merchant_oid ?? "");
-    const merchantOid = merchantOidRaw.replace(/[^a-zA-Z0-9]/g, "") || `DM${Date.now()}`;
+    const merchantOid = String(body.merchant_oid ?? "");
+    const { data: order, error } = await supabaseAdmin.from("orders").select("*").eq("order_no", merchantOid).maybeSingle();
+    if (error) throw new Error("Sipariş doğrulanamadı.");
+    if (!order || order.status !== "Beklemede" || order.payment_method !== "PayTR" ||
+        !verifyCheckoutProof(body.checkoutProof, merchantOid, Number(order.total), order.items)) {
+      return NextResponse.json({ status: "failed", reason: "Sipariş yetkisi veya süresi geçersiz." }, { status: 403 });
+    }
+    const quote = await quoteCart(order.items, order.kupon_kod, order.items.every((i: { couponReserved?: boolean }) => i.couponReserved === true));
+    const currentItems = quote.items.map(i => ({ productId: i.id, productName: i.name, quantity: i.quantity, price: i.price }));
+    if (quote.totalKurus !== toKurus(Number(order.total)) || !currentItems.every(i => order.items.some((old: { productId: string; quantity: number; price: number }) =>
+      old.productId === i.productId && old.quantity === i.quantity && Number(old.price) === i.price))) {
+      return NextResponse.json({ status: "failed", reason: "Sepetinizdeki ürünlerin fiyatları güncellenmiştir. Sepete dönüp yeniden deneyiniz." }, { status: 409 });
+    }
 
     // Merchant bilgileri — gerçek projede .env'den okunur
     const config: PayTRConfig = {
@@ -48,21 +64,21 @@ export async function POST(req: NextRequest) {
       process.env.NEXT_PUBLIC_SITE_URL ||
       process.env.NEXTAUTH_URL ||
       requestOrigin ||
-      "https://drmaxx.vercel.app"
+      "https://drmaxx.com.tr"
     ).replace(/\/+$/, "");
 
     const result = await getPayTRToken(config, {
       user_ip,
-      user_name: body.user_name,
-      user_address: body.user_address,
-      user_phone: body.user_phone,
-      email: body.email,
+      user_name: order.customer,
+      user_address: order.address,
+      user_phone: order.phone,
+      email: order.email,
       merchant_oid: merchantOid,
-      payment_amount: body.payment_amount,
+      payment_amount: quote.totalKurus,
       currency: "TL",
       merchant_ok_url: `${baseUrl}/odeme/basarili`,
       merchant_fail_url: `${baseUrl}/odeme/basarisiz`,
-      basket: body.basket,
+      basket: [{ name: `Sipariş ${merchantOid}`, price: quote.total.toFixed(2), quantity: 1 }],
     });
 
     return NextResponse.json(result);

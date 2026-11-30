@@ -18,6 +18,20 @@ interface BlogPost {
   metaDesc?: string;
 }
 
+export const metadata = {
+  title: "Takviye Edici Gıda Blogu",
+  description:
+    "Takviye edici gıda, ürün etiketi, içerik bilgileri ve kullanım talimatları hakkında genel bilgilendirme yazıları.",
+  keywords: [
+    "takviye edici gıda blog",
+    "ürün etiketi",
+    "içerik bilgisi",
+    "vitamin",
+    "omega 3",
+    "DR.MAXX",
+  ],
+};
+
 async function getPosts(): Promise<BlogPost[]> {
   try {
     const file = path.join(process.cwd(), "data", "cms", "blog.json");
@@ -40,9 +54,9 @@ export default async function BlogPage() {
       <div className="bg-[#0A0F1E] border-b border-white/5">
         <div className="max-w-7xl mx-auto px-6 py-12">
           <p className="text-orange-500 text-xs font-bold uppercase tracking-widest mb-3">DR.MAXX Blog</p>
-          <h1 className="text-3xl md:text-4xl font-black text-white">Sağlık & Bilim</h1>
+          <h1 className="text-3xl md:text-4xl font-black text-white">Ürün & Bilgilendirme</h1>
           <p className="text-white/40 mt-2 text-sm max-w-lg">
-            Uzman yazarlarımızdan beslenme, takviye ve sağlıklı yaşam üzerine güncel içerikler.
+            Beslenme, takviye edici gıda ve ürün bilgilendirmeleri üzerine güncel içerikler.
           </p>
         </div>
       </div>

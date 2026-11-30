@@ -109,6 +109,17 @@ const pageTitles: Record<string, string> = {
   "/admin/icerik/iletisim": "İletişim Sayfası",
 };
 
+const SITE_URL = "https://drmaxx.com.tr";
+const STORE_MANAGER_HREFS = new Set([
+  "/admin",
+  "/admin/urunler",
+  "/admin/siparisler",
+  "/admin/musteriler",
+  "/admin/kuponlar",
+  "/admin/pazaryeri",
+  "/admin/raporlar",
+]);
+
 function NavItemComponent({ item, pathname }: { item: NavItem; pathname: string }) {
   const Icon = item.icon;
   const isActive =
@@ -191,6 +202,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const router = useRouter();
   const [notifications, setNotifications] = useState<AdminNotification[]>([]);
   const [notifOpen, setNotifOpen] = useState(false);
+  const [role, setRole] = useState<"admin" | "store_manager">("admin");
   const pageTitle =
     pageTitles[pathname] ??
     (pathname.startsWith("/admin/icerik/blog/duzenle")
@@ -210,6 +222,10 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   };
 
   useEffect(() => {
+    fetch("/api/admin/session", { cache: "no-store" })
+      .then((res) => res.json())
+      .then((data) => setRole(data.role === "store_manager" ? "store_manager" : "admin"))
+      .catch(() => {});
     void fetchNotifications();
     const timer = window.setInterval(() => void fetchNotifications(), 30000);
     return () => window.clearInterval(timer);
@@ -225,12 +241,21 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   };
 
   const unreadCount = notifications.filter((item) => !item.read).length;
+  const visibleNavGroups = navGroups
+    .map((group) => ({
+      ...group,
+      items:
+        role === "store_manager"
+          ? group.items.filter((item) => STORE_MANAGER_HREFS.has(item.href))
+          : group.items,
+    }))
+    .filter((group) => group.items.length > 0);
 
   return (
     <div className="flex h-screen bg-gray-50 overflow-hidden">
       <aside className="w-64 flex-shrink-0 bg-[#0F1729] flex flex-col">
         <div className="px-6 py-5 border-b border-white/10">
-          <div className="flex items-center gap-2">
+          <Link href={SITE_URL} target="_blank" className="flex items-center gap-2">
             <div className="w-8 h-8 rounded-lg bg-[#F97316] flex items-center justify-center">
               <span className="text-white font-black text-xs">DM</span>
             </div>
@@ -240,11 +265,11 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                 Admin Panel
               </p>
             </div>
-          </div>
+          </Link>
         </div>
 
         <nav className="flex-1 px-3 py-3 overflow-y-auto space-y-4">
-          {navGroups.map((group, gi) => (
+          {visibleNavGroups.map((group, gi) => (
             <div key={gi}>
               {group.title && (
                 <p className="px-3 mb-1.5 text-[10px] font-bold text-white/25 uppercase tracking-widest">
@@ -262,7 +287,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
         <div className="px-3 py-4 border-t border-white/10 space-y-1">
           <Link
-            href="/"
+            href={SITE_URL}
             target="_blank"
             className="flex items-center gap-3 px-3 py-2 rounded-xl text-white/40 hover:text-white/70 hover:bg-white/5 transition-all text-xs"
           >

@@ -6,7 +6,7 @@ import { motion } from "framer-motion";
 import { SlidersHorizontal, X, ChevronDown } from "lucide-react";
 import { useState, useMemo } from "react";
 
-const BADGES = ["Tümü", "Çok Satan", "Yeni", "Çocuklara Özel", "Uzman Önerisi"];
+const BADGES = ["Tümü", "Çok Satan", "Yeni", "Çocuklara Özel", "Öne Çıkan"];
 const SORT_OPTIONS = [
   { label: "Önerilen", value: "default" },
   { label: "Fiyat: Düşükten Yükseğe", value: "price-asc" },

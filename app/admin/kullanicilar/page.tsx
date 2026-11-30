@@ -12,7 +12,7 @@ interface AdminUser {
   createdAt: string;
 }
 
-const ROLES = ["Yönetici", "Editör", "Moderatör"];
+const ROLES = ["Yönetici", "Mağaza Yöneticisi", "Editör", "Moderatör"];
 const STATUSES = ["Aktif", "Pasif"];
 
 function UserModal({
@@ -112,10 +112,25 @@ function UserModal({
 export default function KullanicilarPage() {
   const [users, setUsers] = useState<AdminUser[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
   const [modal, setModal] = useState<Partial<AdminUser> | null | false>(false);
 
   useEffect(() => {
-    fetch("/api/admin/users").then(r => r.json()).then(data => { setUsers(data); setLoading(false); }).catch(() => setLoading(false));
+    fetch("/api/admin/users")
+      .then(async r => {
+        const data = await r.json().catch(() => []);
+        if (!r.ok) throw new Error(data?.error ?? "Kullanıcılar alınamadı.");
+        return data;
+      })
+      .then(data => {
+        setUsers(Array.isArray(data) ? data : []);
+        setError("");
+      })
+      .catch((err: unknown) => {
+        setUsers([]);
+        setError(err instanceof Error ? err.message : "Kullanıcılar alınamadı.");
+      })
+      .finally(() => setLoading(false));
   }, []);
 
   const handleSave = async (u: Partial<AdminUser>) => {
@@ -125,6 +140,7 @@ export default function KullanicilarPage() {
     } else {
       const res = await fetch("/api/admin/users", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(u) });
       const created = await res.json();
+      if (!res.ok) throw new Error(created?.error ?? "Kullanıcı eklenemedi.");
       setUsers(prev => [...prev, created]);
     }
   };
@@ -152,6 +168,12 @@ export default function KullanicilarPage() {
       <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
         {loading ? (
           <div className="flex items-center justify-center py-16 text-gray-400 text-sm">Yükleniyor...</div>
+        ) : error ? (
+          <div className="p-6">
+            <div className="rounded-xl border border-red-100 bg-red-50 px-4 py-3 text-sm text-red-600">
+              {error}
+            </div>
+          </div>
         ) : (
           <table className="w-full">
             <thead className="bg-gray-50">

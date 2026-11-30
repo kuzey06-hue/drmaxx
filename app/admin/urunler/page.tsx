@@ -22,13 +22,13 @@ interface Product {
   reviewCount: number;
 }
 
-const BADGES = ["", "Çok Satan", "Yeni", "Çocuklara Özel", "Uzman Önerisi"];
+const BADGES = ["", "Çok Satan", "Yeni", "Çocuklara Özel", "Öne Çıkan"];
 
 const badgeStyles: Record<string, string> = {
   "Çok Satan":     "bg-orange-100 text-orange-700",
   "Yeni":          "bg-blue-100 text-blue-700",
   "Çocuklara Özel":"bg-pink-100 text-pink-700",
-  "Uzman Önerisi": "bg-purple-100 text-purple-700",
+  "Öne Çıkan": "bg-purple-100 text-purple-700",
 };
 
 const EMPTY: Omit<Product, "id"> = {

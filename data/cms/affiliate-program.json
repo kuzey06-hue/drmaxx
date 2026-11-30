@@ -1,6 +1,6 @@
 {
   "settings": {
-    "baseUrl": "https://drmaxx.vercel.app",
+    "baseUrl": "https://drmaxx.com.tr",
     "defaultCommissionRate": 18,
     "defaultCouponDiscountRate": 10,
     "cookieDays": 30,

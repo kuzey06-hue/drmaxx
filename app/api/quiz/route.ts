@@ -17,12 +17,12 @@ import { products, type Product } from "@/data/products";
 type Goal = "focus" | "energy" | "immunity" | "sleep" | "antiaging" | "kids";
 
 const goalCategoryMap: Record<Goal, string[]> = {
-  focus: ["Nörobilim", "Beyin Sağlığı"],
+  focus: ["Nörobilim", "Fosfolipid"],
   energy: ["Antioksidan", "Omega"],
-  immunity: ["Bağışıklık", "Vitaminler"],
+  immunity: ["Vitamin İçerikleri", "Vitaminler"],
   sleep: ["Nörobilim"],
   antiaging: ["Antioksidan"],
-  kids: ["Çocuk Sağlığı"],
+  kids: ["Çocuk"],
 };
 
 function scoreProduct(product: Product, goal: Goal, lifestyle?: string): number {
@@ -31,7 +31,7 @@ function scoreProduct(product: Product, goal: Goal, lifestyle?: string): number 
 
   if (targetCategories.includes(product.category)) score += 10;
   if (product.badge === "Çok Satan") score += 3;
-  if (product.badge === "Uzman Önerisi") score += 4;
+  if (product.badge === "Öne Çıkan") score += 4;
   if (goal === "kids" && product.badge === "Çocuklara Özel") score += 8;
   score += product.rating * 1.5;
   score += Math.min(product.reviewCount / 100, 3);
@@ -77,12 +77,12 @@ export async function POST(req: NextRequest) {
     .map(({ product }) => product);
 
   const goalLabels: Record<Goal, string> = {
-    focus: "Odaklanma & Bilişsel Destek",
-    energy: "Enerji & Vitalite",
-    immunity: "Bağışıklık Güçlendirme",
-    sleep: "Uyku & Rahatlama",
-    antiaging: "Yaşlanma Karşıtı",
-    kids: "Çocuk Sağlığı",
+    focus: "Nörobilim İçerikleri",
+    energy: "Omega İçerikleri",
+    immunity: "Vitamin İçeriği",
+    sleep: "Kullanım Tercihi",
+    antiaging: "Antioksidan İçerikler",
+    kids: "Çocuk",
   };
 
   return NextResponse.json({

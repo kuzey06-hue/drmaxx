@@ -7,5 +7,10 @@ export async function POST() {
     path: "/",
     maxAge: 0,
   });
+  res.cookies.set("admin_role", "", {
+    httpOnly: true,
+    path: "/",
+    maxAge: 0,
+  });
   return res;
 }

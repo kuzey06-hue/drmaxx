@@ -10,8 +10,11 @@ const getAnonKey = () =>
   process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
   "";
 
-const getServiceKey = () =>
-  process.env.SUPABASE_SERVICE_ROLE_KEY || getAnonKey();
+const getServiceKey = () => {
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!key) throw new Error("Server database credentials are not configured.");
+  return key;
+};
 
 const opts = {
   global: {

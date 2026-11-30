@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 
 import { useState } from "react";
 import { Navbar } from "@/components/layout/Navbar";
@@ -122,9 +123,9 @@ export default function IletisimPage() {
               <div className="bg-gradient-to-br from-orange-500 to-amber-500 rounded-2xl p-5 text-white">
                 <h3 className="font-bold mb-1">Hızlı Cevaplar</h3>
                 <p className="text-white/80 text-xs mb-3">Sık sorulan sorulara göz atın, hemen yanıt bulun.</p>
-                <a href="/sss" className="inline-block px-4 py-2 rounded-xl bg-white text-orange-500 text-xs font-bold hover:bg-orange-50 transition-colors">
+                <Link href="/sss" className="inline-block px-4 py-2 rounded-xl bg-white text-orange-500 text-xs font-bold hover:bg-orange-50 transition-colors">
                   SSS&apos;ye Git →
-                </a>
+                </Link>
               </div>
             </div>
           </div>

@@ -10,7 +10,7 @@ import { Trash2, Plus, Minus, ArrowRight, ShoppingCart, Tag, Zap, Check, Ticket,
 import { StackedProductImage } from "@/components/ui/StackedProductImage";
 
 function formatPrice(n: number) {
-  return new Intl.NumberFormat("tr-TR", { style: "currency", currency: "TRY", maximumFractionDigits: 0 }).format(n);
+  return new Intl.NumberFormat("tr-TR", { style: "currency", currency: "TRY", minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(n);
 }
 
 /** Ürün başına kademe ilerleme çubuğu */
@@ -49,8 +49,10 @@ function QtyTierProgress({ quantity }: { quantity: number }) {
 export default function SepetPage() {
   const {
     items, removeItem, updateQty, subtotal,
-    qtyDiscount, getEffectivePrice, clearCart,
+    qtyDiscount, getEffectivePrice, clearCart, revalidate,
   } = useCart();
+
+  useEffect(() => { void revalidate(); }, [revalidate]);
 
   const [kuponKod, setKuponKod] = useState("");
   const [kuponLoading, setKuponLoading] = useState(false);
@@ -68,7 +70,7 @@ export default function SepetPage() {
     const res = await fetch("/api/cms/kuponlar/validate", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ code: kuponKod.trim(), orderTotal: subtotal + kargo }),
+      body: JSON.stringify({ code: kuponKod.trim(), items: items.map(i => ({ productId: i.id, quantity: i.quantity })) }),
     });
     const data = await res.json();
     if (data.ok) {
@@ -82,6 +84,8 @@ export default function SepetPage() {
     }
     setKuponLoading(false);
   };
+
+  useEffect(() => { setKuponOK(null); }, [subtotal]);
 
   const handleKuponKaldir = () => {
     setKuponOK(null);
